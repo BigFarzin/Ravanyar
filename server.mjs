@@ -373,7 +373,9 @@ async function setup() {
         "۱۵۰ تحلیل مشترک",
         "دسترسی به سامانه نارساخوانی",
         "دسترسی به سامانه حساب نارسایی",
+        "دسترسی به آزمون‌های شناختی",
         "عدم دسترسی به سامانه انتخاب رشته",
+        "عدم دسترسی به سامانه ضدقلدری",
       ],
     ],
     [
@@ -386,6 +388,8 @@ async function setup() {
         "دسترسی به سامانه انتخاب رشته",
         "دسترسی به سامانه حساب نارسایی",
         "دسترسی به سامانه نارساخوانی",
+        "دسترسی به آزمون‌های شناختی",
+        "دسترسی به سامانه تشخیص، پایش و مداخله در قلدری",
       ],
     ],
   ];
@@ -419,7 +423,7 @@ async function setup() {
       "آزمون",
       "assessments",
       "کودک و بزرگسال",
-      "normal",
+      "silver",
       false,
       "30–45 دقیقه",
       1,
@@ -502,6 +506,12 @@ async function setup() {
       "INSERT INTO products(id,title,description,product_type,category_id,audience,required_plan,is_beta,duration,sort_order) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(id) DO NOTHING",
       x,
     );
+  // به‌روزرسانی سطح دسترسی مجموعه آزمون‌های شناختی
+  await q(`
+    UPDATE products
+    SET required_plan = 'silver'
+    WHERE id = 'cognitive-suite'
+  `);
 }
 function securityHeaders(res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -712,6 +722,28 @@ async function canAccessDyscalculiaSystem(userId) {
   const sub = await currentSubscription(userId);
 
   if (!sub || !["silver", "gold"].includes(sub.plan_id)) {
+    return false;
+  }
+
+  if (sub.status !== "active") {
+    return false;
+  }
+
+  if (sub.ends_at && new Date(sub.ends_at) <= new Date()) {
+    return false;
+  }
+
+  return true;
+}
+// ========================================
+// دسترسی سامانه ضدقلدری
+// فقط اشتراک طلایی
+// ========================================
+
+async function canAccessBullyingSystem(userId) {
+  const sub = await currentSubscription(userId);
+
+  if (!sub || sub.plan_id !== "gold") {
     return false;
   }
 
@@ -2853,6 +2885,84 @@ async function handler(req, res) {
       return res.end(await readFile(full));
     }
     // ============================================
+    // PROTECTED BULLYING SYSTEM
+    // سامانه تشخیص، پایش و مداخله در قلدری
+    // فقط اشتراک طلایی
+    // ============================================
+
+    if (req.method === "GET" && p === "/assessments/bullyingv21.html") {
+      const u = await need(req, res);
+      if (!u) return;
+
+      const allowed = await canAccessBullyingSystem(u.id);
+
+      if (!allowed) {
+        return json(res, 403, {
+          error: "برای ورود به سامانه ضدقلدری، اشتراک طلایی فعال لازم است.",
+        });
+      }
+
+      const full = join(ROOT, "assessments", "bullyingv21.html");
+      const info = await stat(full);
+
+      securityHeaders(res);
+
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": info.size,
+        "Cache-Control": "private, no-store",
+      });
+
+      return res.end(await readFile(full));
+    }
+    // ============================================
+    // PROTECTED COGNITIVE TESTS
+    // آزمون‌های شناختی
+    // اشتراک نقره‌ای و طلایی
+    // ============================================
+
+    const cognitiveTestFiles = {
+      "flanker.html": "flanker.html",
+      "gonogo.html": "GoNoGo.html",
+      "n-back.html": "n-back.html",
+      "stroop.html": "stroop.html",
+      "tmt.html": "TMT.html",
+    };
+
+    const cognitiveTestMatch = p.match(
+      /^\/assessments\/(flanker\.html|gonogo\.html|n-back\.html|stroop\.html|tmt\.html)$/i,
+    );
+
+    if (req.method === "GET" && cognitiveTestMatch) {
+      const u = await need(req, res);
+      if (!u) return;
+
+      const allowed = await canAccessDyscalculiaSystem(u.id);
+
+      if (!allowed) {
+        return json(res, 403, {
+          error:
+            "برای استفاده از آزمون‌های شناختی، اشتراک نقره‌ای یا طلایی فعال لازم است.",
+        });
+      }
+
+      const requestedFile = cognitiveTestMatch[1].toLowerCase();
+      const fileName = cognitiveTestFiles[requestedFile];
+
+      const full = join(ROOT, "assessments", fileName);
+      const info = await stat(full);
+
+      securityHeaders(res);
+
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Length": info.size,
+        "Cache-Control": "private, no-store",
+      });
+
+      return res.end(await readFile(full));
+    }
+    // ============================================
     // PROTECTED CAREER EXCEL FILES
     // ============================================
     const careerDataFiles = {
@@ -2948,7 +3058,8 @@ async function handler(req, res) {
           ".html": "text/html; charset=utf-8",
           ".js": "text/javascript; charset=utf-8",
           ".css": "text/css; charset=utf-8",
-        }[extname(full)] || "application/octet-stream";
+          ".mp4": "video/mp4",
+        }[extname(full).toLowerCase()] || "application/octet-stream";
       await stat(full);
       securityHeaders(res);
       res.writeHead(200, { "Content-Type": mime, "Cache-Control": "no-store" });

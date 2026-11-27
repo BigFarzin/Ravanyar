@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون استروپ (Stroop Test)</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Tahoma, 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    min-height: 100vh; margin: 0; padding: 20px;
+    display: flex; justify-content: center; align-items: center;
+  }
+  .container {
+    background: #fff; border-radius: 16px; padding: 30px;
+    max-width: 840px; width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  h1 { text-align: center; color: #1e3c72; margin: 0 0 8px; }
+  .subtitle { text-align: center; color: #666; margin-bottom: 25px; font-size: 14px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .form-group { margin-bottom: 15px; }
+  label { display: block; margin-bottom: 6px; font-weight: bold; color: #333; font-size: 14px; }
+  input[type=text], input[type=number] {
+    width: 100%; padding: 12px; border: 2px solid #ddd;
+    border-radius: 8px; font-size: 16px; font-family: inherit;
+  }
+  input[type=text]:focus, input[type=number]:focus { border-color: #2a5298; outline: none; }
+
+  .settings-row { display: flex; gap: 15px; }
+  .settings-row .form-group { flex: 1; }
+
+  .preview-box {
+    background: #eaf3ff; border-right: 4px solid #2a5298;
+    padding: 10px 15px; border-radius: 8px;
+    margin-bottom: 18px; font-size: 14px; color: #333; line-height: 1.7;
+  }
+
+  button {
+    font-family: inherit; font-size: 15px; cursor: pointer;
+    border: none; border-radius: 8px; padding: 12px 20px;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: #2a5298; color: #fff; width: 100%; }
+  .btn-primary:hover { background: #1e3c72; transform: translateY(-2px); }
+  .btn-secondary { background: #e0e0e0; color: #333; }
+  .btn-secondary:hover { background: #ccc; }
+  .btn-danger { background: #e74c3c; color: #fff; }
+  .btn-danger:hover { background: #c0392b; }
+  .btn-success { background: #27ae60; color: #fff; }
+  .btn-success:hover { background: #229954; }
+
+  .button-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .button-row button { flex: 1; min-width: 150px; }
+
+  .instructions {
+    background: #f8f9fa; border-right: 4px solid #2a5298;
+    padding: 15px 20px; border-radius: 8px; line-height: 1.9;
+    margin-bottom: 20px; color: #333; font-size: 14px;
+  }
+
+  #testScreen { text-align: center; }
+  .progress-bar { height: 8px; background: #e0e0e0; border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+  .progress-fill { height: 100%; background: #2a5298; width: 0%; transition: width 0.2s; }
+  .progress-text { color: #666; font-size: 13px; margin-bottom: 20px; }
+
+  .word-display {
+    font-size: 72px; font-weight: bold;
+    height: 130px; display: flex;
+    align-items: center; justify-content: center;
+    margin: 15px 0; user-select: none;
+  }
+
+  .color-buttons {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; max-width: 500px; margin: 20px auto 0;
+  }
+  .color-btn {
+    padding: 20px; font-size: 20px; font-weight: bold;
+    color: #fff; border: none; border-radius: 12px;
+    cursor: pointer; transition: transform 0.1s;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .color-btn:hover:not(:disabled) { transform: scale(1.05); }
+  .color-btn:active:not(:disabled) { transform: scale(0.95); }
+  .color-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
+  .result-card { background: #f8f9fa; padding: 15px; border-radius: 10px; border-right: 4px solid #2a5298; }
+  .result-card h4 { margin: 0 0 8px; color: #555; font-size: 13px; }
+  .result-card .value { font-size: 22px; font-weight: bold; color: #1e3c72; }
+  .result-card .unit { font-size: 12px; color: #888; font-weight: normal; }
+
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+  th, td { padding: 10px; text-align: center; border-bottom: 1px solid #eee; }
+  th { background: #2a5298; color: #fff; }
+  tr:nth-child(even) { background: #f8f9fa; }
+
+  .count-badge {
+    display: inline-block; background: #2a5298; color: #fff;
+    padding: 4px 12px; border-radius: 20px; font-size: 13px; margin-bottom: 15px;
+  }
+  .footer-note { text-align: center; color: #888; font-size: 12px; margin-top: 15px; }
+  .warn { color: #e74c3c; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>آزمون استروپ</h1>
+  <p class="subtitle">سنجش توجه انتخابی و بازداری پاسخ</p>
+
+  <!-- ================= SETUP ================= -->
+  <div id="setupScreen" class="screen active">
+    <div class="instructions">
+      <strong>راهنمای آزمون:</strong><br>
+      در این آزمون، نام رنگ‌ها با رنگ جوهر متفاوت روی صفحه نمایش داده می‌شود.
+      وظیفه شما این است که <strong>رنگ جوهر</strong> (رنگی که کلمه با آن نوشته شده) را انتخاب کنید، نه معنای کلمه را.
+      سعی کنید در سریع‌ترین زمان ممکن و با بیشترین دقت پاسخ دهید.
+    </div>
+
+    <div class="form-group">
+      <label for="subjectId">شناسه آزمودنی:</label>
+      <input type="text" id="subjectId" placeholder="مثال: S001" autocomplete="off">
+    </div>
+
+    <div class="settings-row">
+      <div class="form-group">
+        <label for="totalTrials">تعداد کل محرک‌ها:</label>
+        <input type="number" id="totalTrials" value="48" min="2" max="500" step="1">
+      </div>
+      <div class="form-group">
+        <label for="incongruentPct">درصد محرک‌های ناهمخوان (%):</label>
+        <input type="number" id="incongruentPct" value="50" min="0" max="100" step="1">
+      </div>
+    </div>
+
+    <div class="preview-box" id="previewBox"></div>
+
+    <button class="btn-primary" onclick="startTest()">شروع آزمون</button>
+
+    <div class="button-row" style="margin-top: 25px;">
+      <button class="btn-success" onclick="exportExcel()">📥 خروجی اکسل (همه آزمودنی‌ها)</button>
+      <button class="btn-danger" onclick="resetAll()">🗑️ ریست کامل داده‌ها</button>
+    </div>
+    <p class="footer-note">تعداد آزمودنی‌های ثبت‌شده: <span id="subjectCount">0</span></p>
+  </div>
+
+  <!-- ================= TEST ================= -->
+  <div id="testScreen" class="screen">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText"></div>
+    <div class="word-display" id="wordDisplay"></div>
+    <div class="color-buttons" id="colorButtons"></div>
+  </div>
+
+  <!-- ================= RESULTS ================= -->
+  <div id="resultsScreen" class="screen">
+    <h2 style="text-align:center; color:#27ae60; margin-top:0;">✓ آزمون کامل شد</h2>
+    <div id="resultsContent"></div>
+    <div class="button-row">
+      <button class="btn-primary" onclick="nextSubject()">➕ آزمودنی جدید</button>
+    </div>
+    <div class="button-row">
+      <button class="btn-success" onclick="exportExcel()">📥 خروجی اکسل</button>
+      <button class="btn-secondary" onclick="showAllData()">📊 مشاهده داده‌ها</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== ثابت‌ها =====================
+const COLORS = {
+  red:    { name: 'قرمز', hex: '#e74c3c' },
+  blue:   { name: 'آبی',  hex: '#3498db' },
+  green:  { name: 'سبز',  hex: '#2ecc71' },
+  yellow: { name: 'زرد',  hex: '#f39c12' }
+};
+const COLOR_KEYS = Object.keys(COLORS);
+const STORAGE_KEY = 'stroop_data';
+
+// ===================== وضعیت =====================
+let state;
+
+function initState() {
+  state = {
+    subjectId: '',
+    totalTrials: 0,
+    incongruentPct: 0,
+    congruentCount: 0,
+    incongruentCount: 0,
+    trials: [],
+    currentIndex: 0,
+    results: {
+      congruent:   { rts: [], correct: 0, total: 0 },
+      incongruent: { rts: [], correct: 0, total: 0 }
+    },
+    trialLog: [],
+    acceptingResponse: false,
+    currentTrial: null,
+    trialStartTime: 0
+  };
+}
+initState();
+
+// ===================== ابزارها =====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function updateSubjectCount() {
+  const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  document.getElementById('subjectCount').textContent = all.length;
+}
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function mean(arr) {
+  return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+}
+function fmtNum(v, suffix) {
+  if (v === null || v === undefined || isNaN(v)) return '—';
+  return v + (suffix || '');
+}
+
+// ===================== پیش‌نمایش تنظیمات =====================
+function computeCounts() {
+  const total = Math.max(0, parseInt(document.getElementById('totalTrials').value) || 0);
+  let pct = parseFloat(document.getElementById('incongruentPct').value);
+  if (isNaN(pct)) pct = 0;
+  pct = Math.max(0, Math.min(100, pct));
+  let nInc = Math.round(total * pct / 100);
+  nInc = Math.max(0, Math.min(nInc, total));
+  const nCon = total - nInc;
+  return { total, pct, nCon, nInc };
+}
+
+function updatePreview() {
+  const { total, pct, nCon, nInc } = computeCounts();
+  let warnMsg = '';
+  if (nCon === 0 || nInc === 0) {
+    warnMsg = '<br><span class="warn">⚠ برای محاسبه اثر استروپ به هر دو نوع محرک (همخوان و ناهمخوان) نیاز است.</span>';
+  }
+  document.getElementById('previewBox').innerHTML =
+    `پیش‌نمایش: <strong>${nCon}</strong> محرک همخوان + <strong>${nInc}</strong> محرک ناهمخوان ` +
+    `= <strong>${total}</strong> آزمایش (درصد ناهمخوان وارد‌شده: ${pct}%)${warnMsg}`;
+}
+document.getElementById('totalTrials').addEventListener('input', updatePreview);
+document.getElementById('incongruentPct').addEventListener('input', updatePreview);
+updatePreview();
+updateSubjectCount();
+
+// ===================== ساخت آزمایش‌ها =====================
+function generateTrials(total, pctIncongruent) {
+  let nInc = Math.round(total * pctIncongruent / 100);
+  nInc = Math.max(0, Math.min(nInc, total));
+  const nCon = total - nInc;
+
+  const trials = [];
+
+  // بلوک همخوان: کلمه و جوهر یکسان
+  for (let i = 0; i < nCon; i++) {
+    const c = COLOR_KEYS[i % COLOR_KEYS.length];
+    trials.push({ wordColor: c, inkColor: c, congruent: true });
+  }
+
+  // بلوک ناهمخوان: کلمه و جوهر متفاوت
+  for (let i = 0; i < nInc; i++) {
+    const wc = COLOR_KEYS[i % COLOR_KEYS.length];
+    const others = COLOR_KEYS.filter(x => x !== wc);
+    const ic = others[Math.floor(Math.random() * others.length)];
+    trials.push({ wordColor: wc, inkColor: ic, congruent: false });
+  }
+
+  return { trials: shuffle(trials), nCon, nInc };
+}
+
+// ===================== جریان آزمون =====================
+function startTest() {
+  const sid = document.getElementById('subjectId').value.trim();
+  if (!sid) { alert('لطفاً شناسه آزمودنی را وارد کنید.'); return; }
+
+  const { total, pct, nCon, nInc } = computeCounts();
+  if (total < 2) { alert('تعداد کل محرک‌ها باید حداقل ۲ باشد.'); return; }
+  if (total > 500) { alert('حداکثر ۵۰۰ محرک مجاز است.'); return; }
+  if (pct < 0 || pct > 100) { alert('درصد ناهمخوان باید بین ۰ تا ۱۰۰ باشد.'); return; }
+  if (nCon === 0 || nInc === 0) {
+    if (!confirm('با این تنظیمات، یکی از دو نوع محرک صفر خواهد بود و اثر استروپ قابل محاسبه نیست. ادامه می‌دهید؟')) return;
+  }
+
+  const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  if (all.some(r => r.subjectId === sid)) {
+    if (!confirm('این شناسه قبلاً ثبت شده است. ادامه می‌دهید؟')) return;
+  }
+
+  initState();
+  state.subjectId = sid;
+  state.totalTrials = total;
+  state.incongruentPct = pct;
+  state.congruentCount = nCon;
+  state.incongruentCount = nInc;
+  const gen = generateTrials(total, pct);
+  state.trials = gen.trials;
+
+  buildColorButtons();
+  showScreen('testScreen');
+  setTimeout(showTrial, 800);
+}
+
+function buildColorButtons() {
+  const container = document.getElementById('colorButtons');
+  container.innerHTML = '';
+  COLOR_KEYS.forEach(key => {
+    const btn = document.createElement('button');
+    btn.className = 'color-btn';
+    btn.style.background = COLORS[key].hex;
+    btn.textContent = COLORS[key].name;
+    btn.dataset.color = key;
+    btn.disabled = true;
+    btn.addEventListener('click', () => respond(key));
+    container.appendChild(btn);
+  });
+}
+
+function setButtonsEnabled(enabled) {
+  document.querySelectorAll('.color-btn').forEach(b => b.disabled = !enabled);
+}
+
+function showTrial() {
+  if (state.currentIndex >= state.trials.length) { finishTest(); return; }
+
+  const t = state.trials[state.currentIndex];
+  state.currentTrial = t;
+
+  const wordEl = document.getElementById('wordDisplay');
+  wordEl.textContent = COLORS[t.wordColor].name;
+  wordEl.style.color = COLORS[t.inkColor].hex;
+
+  const pctDone = (state.currentIndex / state.trials.length) * 100;
+  document.getElementById('progressFill').style.width = pctDone + '%';
+  document.getElementById('progressText').textContent =
+    `آزمایش ${state.currentIndex + 1} از ${state.trials.length}`;
+
+  setButtonsEnabled(true);
+  state.acceptingResponse = true;
+  state.trialStartTime = performance.now();
+}
+
+function respond(colorKey) {
+  if (!state.acceptingResponse) return;
+  state.acceptingResponse = false;
+  setButtonsEnabled(false);
+
+  const rt = performance.now() - state.trialStartTime;
+  const t = state.currentTrial;
+  const correct = colorKey === t.inkColor;
+  const bucket = t.congruent ? state.results.congruent : state.results.incongruent;
+
+  bucket.total++;
+  if (correct) { bucket.correct++; bucket.rts.push(rt); }
+
+  state.trialLog.push({
+    index: state.currentIndex + 1,
+    congruent: t.congruent,
+    wordColor: COLORS[t.wordColor].name,
+    inkColor: COLORS[t.inkColor].name,
+    response: COLORS[colorKey].name,
+    correct: correct,
+    rt: Math.round(rt)
+  });
+
+  document.getElementById('wordDisplay').textContent = '';
+  state.currentIndex++;
+  setTimeout(showTrial, 350);
+}
+
+function finishTest() {
+  const c  = state.results.congruent;
+  const ic = state.results.incongruent;
+
+  const cMeanRT  = mean(c.rts);
+  const icMeanRT = mean(ic.rts);
+  const cAcc     = c.total  ? (c.correct / c.total) * 100 : null;
+  const icAcc    = ic.total ? (ic.correct / ic.total) * 100 : null;
+  const allRTs   = [...c.rts, ...ic.rts];
+  const overallRT  = mean(allRTs);
+  const totalT = c.total + ic.total;
+  const overallAcc = totalT ? ((c.correct + ic.correct) / totalT) * 100 : null;
+
+  const stroopRT  = (cMeanRT !== null && icMeanRT !== null) ? Math.round(icMeanRT - cMeanRT) : null;
+  const stroopAcc = (cAcc !== null && icAcc !== null) ? +(cAcc - icAcc).toFixed(1) : null;
+
+  const record = {
+    subjectId: state.subjectId,
+    date: new Date().toLocaleString('fa-IR'),
+    totalTrials: state.totalTrials,
+    incongruentPct: state.incongruentPct,
+    congruentCount: state.congruentCount,
+    incongruentCount: state.incongruentCount,
+    congruentMeanRT:     cMeanRT  !== null ? Math.round(cMeanRT) : null,
+    congruentAccuracy:   cAcc     !== null ? +cAcc.toFixed(1) : null,
+    congruentCorrect:    c.correct,
+    congruentErrors:     c.total - c.correct,
+    incongruentMeanRT:   icMeanRT !== null ? Math.round(icMeanRT) : null,
+    incongruentAccuracy: icAcc    !== null ? +icAcc.toFixed(1) : null,
+    incongruentCorrect:  ic.correct,
+    incongruentErrors:   ic.total - ic.correct,
+    stroopRT:            stroopRT,
+    stroopAcc:           stroopAcc,
+    overallMeanRT:       overallRT !== null ? Math.round(overallRT) : null,
+    overallAccuracy:     overallAcc !== null ? +overallAcc.toFixed(1) : null
+  };
+
+  const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  all.push(record);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+
+  showResults(record);
+  updateSubjectCount();
+  showScreen('resultsScreen');
+}
+
+function showResults(r) {
+  document.getElementById('resultsContent').innerHTML = `
+    <div class="count-badge">
+      شناسه: ${r.subjectId} &nbsp;|&nbsp; ${r.date} &nbsp;|&nbsp;
+      ${r.congruentCount} همخوان + ${r.incongruentCount} ناهمخوان = ${r.totalTrials} آزمایش
+    </div>
+    <table>
+      <tr><th>شاخص</th><th>همخوان</th><th>ناهمخوان</th></tr>
+      <tr><td>میانگین زمان واکنش (ms)</td><td>${fmtNum(r.congruentMeanRT)}</td><td>${fmtNum(r.incongruentMeanRT)}</td></tr>
+      <tr><td>دقت (%)</td><td>${fmtNum(r.congruentAccuracy)}</td><td>${fmtNum(r.incongruentAccuracy)}</td></tr>
+      <tr><td>پاسخ صحیح</td><td>${r.congruentCorrect}</td><td>${r.incongruentCorrect}</td></tr>
+      <tr><td>خطا</td><td>${r.congruentErrors}</td><td>${r.incongruentErrors}</td></tr>
+    </table>
+    <div class="results-grid">
+      <div class="result-card"><h4>اثر استروپ (زمان واکنش)</h4>
+        <div class="value">${fmtNum(r.stroopRT, ' ms')}</div></div>
+      <div class="result-card"><h4>اثر استروپ (دقت)</h4>
+        <div class="value">${fmtNum(r.stroopAcc, ' %')}</div></div>
+      <div class="result-card"><h4>میانگین کل زمان واکنش</h4>
+        <div class="value">${fmtNum(r.overallMeanRT, ' ms')}</div></div>
+      <div class="result-card"><h4>دقت کل</h4>
+        <div class="value">${fmtNum(r.overallAccuracy, ' %')}</div></div>
+    </div>
+  `;
+}
+
+function nextSubject() {
+  document.getElementById('subjectId').value = '';
+  initState();
+  showScreen('setupScreen');
+  updatePreview();
+}
+
+// ===================== خروجی اکسل =====================
+function exportExcel() {
+  if (typeof XLSX === 'undefined') {
+    alert('کتابخانه اکسل بارگذاری نشده است. اتصال اینترنت را بررسی کنید.');
+    return;
+  }
+  const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  if (all.length === 0) { alert('هنوز داده‌ای ثبت نشده است.'); return; }
+
+  const val = v => (v === null || v === undefined) ? '' : v;
+
+  const rows = all.map(r => ({
+    'شناسه آزمودنی':                          r.subjectId,
+    'تاریخ':                                  r.date,
+    'تعداد کل محرک‌ها':                       r.totalTrials,
+    'درصد محرک‌های ناهمخوان':                 r.incongruentPct,
+    'تعداد همخوان':                           r.congruentCount,
+    'تعداد ناهمخوان':                         r.incongruentCount,
+    'میانگین زمان واکنش همخوان (ms)':         val(r.congruentMeanRT),
+    'دقت همخوان (%)':                         val(r.congruentAccuracy),
+    'پاسخ صحیح همخوان':                       r.congruentCorrect,
+    'خطای همخوان':                            r.congruentErrors,
+    'میانگین زمان واکنش ناهمخوان (ms)':       val(r.incongruentMeanRT),
+    'دقت ناهمخوان (%)':                       val(r.incongruentAccuracy),
+    'پاسخ صحیح ناهمخوان':                     r.incongruentCorrect,
+    'خطای ناهمخوان':                          r.incongruentErrors,
+    'اثر استروپ - زمان واکنش (ms)':           val(r.stroopRT),
+    'اثر استروپ - دقت (%)':                   val(r.stroopAcc),
+    'میانگین کل زمان واکنش (ms)':             val(r.overallMeanRT),
+    'دقت کل (%)':                             val(r.overallAccuracy)
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = Object.keys(rows[0]).map(() => ({ wch: 26 }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'نتایج استروپ');
+  const fileName = 'stroop_results_' + new Date().toISOString().slice(0,10) + '.xlsx';
+  XLSX.writeFile(wb, fileName);
+}
+
+// ===================== ریست و مشاهده =====================
+function resetAll() {
+  if (!confirm('آیا مطمئن هستید؟ تمام داده‌های ذخیره‌شده حذف خواهند شد.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  initState();
+  updateSubjectCount();
+  document.getElementById('subjectId').value = '';
+  showScreen('setupScreen');
+  updatePreview();
+  alert('همه داده‌ها حذف شدند.');
+}
+
+function showAllData() {
+  const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  if (all.length === 0) { alert('داده‌ای وجود ندارد.'); return; }
+  let msg = `تعداد آزمودنی‌ها: ${all.length}\n\n`;
+  all.forEach((r, i) => {
+    msg += `${i+1}. ${r.subjectId}  |  آزمایش: ${r.totalTrials} (ناهمخوان ${r.incongruentPct}%)  |  RT همخوان: ${fmtNum(r.congruentMeanRT)}  |  RT ناهمخوان: ${fmtNum(r.incongruentMeanRT)}  |  اثر استروپ: ${fmtNum(r.stroopRT)}  |  دقت: ${fmtNum(r.overallAccuracy, '%')}\n`;
+  });
+  alert(msg);
+}
+
+// Enter برای شروع سریع
+document.getElementById('subjectId').addEventListener('keypress', e => {
+  if (e.key === 'Enter') startTest();
+});
+</script>
+</body>
+</html>

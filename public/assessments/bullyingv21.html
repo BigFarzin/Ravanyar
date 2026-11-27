@@ -1,0 +1,2788 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سامانه ضد قلدری V18</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{background:#eef2f7;padding:16px;direction:rtl}
+.app{max-width:1440px;margin:0 auto;background:#fff;border-radius:32px;box-shadow:0 20px 60px rgba(0,0,0,.06);overflow:hidden}
+header{background:linear-gradient(135deg,#0b2a4a,#1b4a7a);color:#fff;padding:18px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{font-weight:400;font-size:1.35rem}
+header h1 small{display:block;font-size:.7rem;opacity:.7;font-weight:300}
+.role-badge{background:rgba(255,255,255,.12);padding:6px 16px;border-radius:40px;font-size:.8rem}
+.icon-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 12px;border-radius:30px;font-size:.8rem;cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;background:#e9eef5;padding:0 16px;border-bottom:1px solid #cdd8e6}
+.tabs button{background:transparent;border:none;padding:12px 18px;font-size:.85rem;font-weight:600;color:#2a4058;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button.active{border-bottom-color:#1b4a7a;color:#0b2a4a;background:#fff}
+.panel{display:none;padding:24px 28px 36px}
+.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:16px 0}
+.card{background:#f8fafe;border-radius:18px;padding:18px 20px;border:1px solid #e5ecf5;margin-bottom:14px}
+.card h3{font-size:1rem;color:#0b2a4a;margin-bottom:12px;border-right:4px solid #1b4a7a;padding-right:12px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #dfe7f0}
+.stat:last-child{border:none}
+.stat .label{color:#3d5670;font-size:.9rem}
+.stat .value{font-weight:700;color:#0b2a4a;font-size:.95rem}
+.badge{display:inline-block;padding:2px 12px;border-radius:40px;font-size:.7rem;font-weight:700}
+.badge.green{background:#d4edda;color:#155724}.badge.yellow{background:#fff3cd;color:#856404}
+.badge.orange{background:#ffe5cc;color:#a45a1c}.badge.red{background:#f8d7da;color:#721c24}
+.badge.gray{background:#e2e6ea;color:#383d41}.badge.blue{background:#cce5ff;color:#004085}
+.btn{background:#1b4a7a;border:none;color:#fff;padding:8px 22px;border-radius:40px;font-weight:600;font-size:.85rem;cursor:pointer}
+.btn:hover{background:#0b2a4a}
+.btn-outline{background:transparent;border:2px solid #1b4a7a;color:#1b4a7a}
+.btn-outline:hover{background:#e6edf8}
+.btn-sm{padding:4px 14px;font-size:.75rem}
+.btn-danger{background:#b02a37}.btn-success{background:#1e7e34}.btn-warning{background:#c98b1a}
+.btn-word{background:#2b579a}.btn-excel{background:#1e7e34}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:600;color:#0b2a4a;font-size:.85rem;margin-bottom:3px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 14px;border:1px solid #d0dae8;border-radius:12px;font-size:.9rem;background:#fff}
+.form-group textarea{min-height:60px}
+.form-row{display:flex;gap:14px;flex-wrap:wrap}
+.form-row .form-group{flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+table th{background:#e9eff6;text-align:right;padding:8px 12px;font-weight:600;color:#0b2a4a}
+table td{padding:8px 12px;border-bottom:1px solid #e5ecf5}
+.flex{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mb-8{margin-bottom:8px}
+.text-muted{color:#5a6f88;font-size:.8rem}
+.help-text{font-size:.72rem;color:#6a7f98;margin-top:2px;background:#f0f4fa;padding:4px 8px;border-radius:6px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal-overlay.active{display:flex}
+.modal{background:#fff;border-radius:20px;padding:24px;max-width:95vw;width:100%;max-height:92vh;overflow:auto}
+.modal h2{color:#0b2a4a;margin-bottom:16px;font-size:1.1rem}
+.suggestion-list{list-style:none;padding:0}
+.suggestion-list li{padding:8px 12px;margin:6px 0;background:#fff;border-radius:10px;border-right:3px solid #1b4a7a;font-size:.88rem}
+.login-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0b2a4a,#1b4a7a);display:none;align-items:center;justify-content:center;z-index:3000;padding:20px}
+.login-overlay.active{display:flex}
+.login-box{background:#fff;border-radius:24px;padding:36px 32px;max-width:440px;width:100%}
+.login-box h1{color:#0b2a4a;font-size:1.3rem;margin-bottom:6px;text-align:center}
+.login-box .subtitle{color:#5a6f88;font-size:.82rem;text-align:center;margin-bottom:24px}
+.login-box .btn{width:100%;padding:12px}
+.login-msg{margin-top:12px;font-size:.85rem;text-align:center;min-height:20px}
+.login-alt{text-align:center;margin-top:14px;font-size:.82rem}
+.login-alt a{color:#1b4a7a;cursor:pointer;text-decoration:underline}
+.mode-toggle{display:flex;gap:6px;margin-top:6px}
+.mode-btn{flex:1;background:#eef3fb;border:1px solid #d0dae8;padding:8px 10px;border-radius:8px;font-size:.8rem;font-weight:600;color:#3d5670;cursor:pointer}
+.mode-btn.active{background:#1b4a7a;color:#fff}
+.group-students-list{max-height:230px;overflow-y:auto;background:#f8fafe;border:1px solid #d0dae8;border-radius:10px;padding:0}
+.group-students-list label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;cursor:pointer;font-size:.85rem;border-bottom:1px solid #d0dae8;margin:0}
+.group-students-list label:last-child{border-bottom:none}
+.group-students-list label:hover{background:#fff}
+.group-students-list input[type="checkbox"]{margin:0;width:16px;height:16px;flex-shrink:0}
+.no-cases-msg{background:#fff3cd;color:#856404;padding:10px 12px;border-radius:8px;font-size:.8rem;text-align:center}
+.collapsible-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.collapsible-body.open{max-height:8000px;overflow:auto}
+.session-table-wrap{border:1px solid #b0c4dd;border-radius:10px;overflow:hidden;margin-top:10px;background:#fff}
+.session-table{width:100%;border-collapse:collapse;font-size:.78rem}
+.session-table thead th{background:#1b4a7a;color:#fff;padding:10px 8px;text-align:right;font-weight:700}
+.session-table tbody td{padding:10px 8px;border:1px solid #c5d5e8;vertical-align:top;line-height:1.65}
+.session-table tbody tr:nth-child(even) td{background:#f7faff}
+.session-table .session-num{width:45px;text-align:center;font-weight:700;background:#eef3fb;font-size:1.2rem;color:#1b4a7a}
+.references-box{margin-top:12px;background:#f0f5fd;border:1px solid #d5e2f2;border-radius:12px;padding:12px 16px}
+.references-box h4{color:#0b2a4a;font-size:.88rem;margin-bottom:8px}
+.ref-fa{direction:rtl;text-align:right;font-size:.72rem;color:#2a4058;padding:6px 0;border-bottom:1px dashed #d5e2f2;line-height:1.8}
+.ref-en{direction:ltr;text-align:left;font-size:.72rem;color:#3d5670;padding:6px 0;border-bottom:1px dashed #d5e2f2;line-height:1.6}
+.ref-en:last-child,.ref-fa:last-child{border-bottom:none}
+.cred-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:8px}
+.cred-table th{background:#1b4a7a;color:#fff;padding:8px 10px;text-align:right}
+.cred-table td{padding:8px 10px;border:1px solid #d0dae8}
+.cred-role-admin{color:#0b2a4a;font-weight:700}
+.cred-role-counselor{color:#6f42c1;font-weight:700}
+.cred-role-teacher{color:#1e7e34;font-weight:700}
+.cred-role-parent{color:#a45a1c;font-weight:700}
+.copy-btn{background:#e6edf8;border:1px solid #b0c4dd;color:#1b4a7a;padding:3px 10px;border-radius:6px;font-size:.7rem;cursor:pointer}
+.location-item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#f8fafe;border:1px solid #dde6f0;border-radius:8px;margin:5px 0}
+.location-item.used{background:#fff3cd}
+.file-input-hidden{display:none}
+.case-subtabs{display:flex;gap:4px;border-bottom:2px solid #d0dae8;margin-bottom:16px;flex-wrap:wrap}
+.case-subtab{background:transparent;border:none;padding:10px 18px;font-size:.85rem;font-weight:600;color:#5a6f88;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.case-subtab.active{color:#0b2a4a;border-bottom-color:#1b4a7a;background:#fff}
+.case-subpanel{display:none}
+.case-subpanel.active{display:block}
+.report-student-card{background:#fff;border:1px solid #dde6f0;border-radius:14px;padding:16px 18px;margin:14px 0;border-right:4px solid #1b4a7a}
+.report-student-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid #e9eff6}
+.report-student-name{font-weight:700;color:#0b2a4a;font-size:1rem}
+.report-section{margin:12px 0;padding:10px 14px;background:#f8fafe;border-radius:10px;border-right:3px solid #1b4a7a}
+.report-section-title{font-weight:700;color:#0b2a4a;font-size:.85rem;margin-bottom:8px}
+.report-item{background:#fff;padding:8px 12px;border-radius:8px;margin:5px 0;border:1px solid #e5ecf5;font-size:.8rem}
+.report-empty{color:#7a8fa8;font-size:.78rem;font-style:italic;padding:6px 0}
+.questionnaire-section{background:#fff;border:1px solid #d0dae8;border-radius:14px;padding:16px 18px;margin:12px 0}
+.questionnaire-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid #e9eff6}
+.questionnaire-title{font-weight:700;color:#0b2a4a;font-size:.95rem}
+.questionnaire-subtitle{font-size:.75rem;color:#5a6f88;margin-top:2px}
+.likert-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #f0f4fa;font-size:.85rem;flex-wrap:wrap}
+.likert-row.unanswered{background:#fff5f5;border:1px solid #f5b7b1;border-radius:8px}
+.likert-question{flex:1;min-width:200px;color:#2a4058;line-height:1.6}
+.likert-options{display:flex;gap:4px;flex-wrap:wrap}
+.likert-options label{display:flex;align-items:center;gap:3px;font-size:.72rem;color:#5a6f88;cursor:pointer;padding:3px 6px;border-radius:6px;border:1px solid transparent}
+.likert-options label.selected{background:#1b4a7a;color:#fff;border-color:#1b4a7a}
+.likert-options input[type="radio"]{accent-color:#1b4a7a;width:13px;height:13px}
+.score-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700}
+.score-badge.low{background:#d4edda;color:#155724}.score-badge.mid{background:#fff3cd;color:#856404}
+.score-badge.high{background:#f8d7da;color:#721c24}.score-badge.unknown{background:#e2e6ea;color:#383d41}
+.screening-history-table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px;background:#fff;border:1px solid #d0dae8}
+.screening-history-table th{background:#1b4a7a;color:#fff;padding:6px 8px;text-align:center;font-weight:600;font-size:.72rem}
+.screening-history-table td{padding:6px 8px;border:1px solid #d0dae8;text-align:center}
+.screening-history-table tr:nth-child(even) td{background:#f7faff}
+.t-label{display:inline-block;background:#cce5ff;color:#004085;padding:1px 6px;border-radius:10px;font-size:.68rem;font-weight:700}
+.chart-container{background:#fff;border:1px solid #d0dae8;border-radius:12px;padding:16px;margin:10px 0}
+.chart-bar-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.chart-label{width:120px;font-size:.8rem;color:#2a4058;font-weight:600}
+.chart-bar-wrap{flex:1;background:#eef3fb;border-radius:6px;height:20px;overflow:hidden}
+.chart-bar{height:100%;border-radius:6px}
+.chart-bar.high{background:linear-gradient(90deg,#b02a37,#d9534f)}
+.chart-bar.mid{background:linear-gradient(90deg,#c98b1a,#f0ad4e)}
+.chart-bar.low{background:linear-gradient(90deg,#1e7e34,#5cb85c)}
+.chart-t-score{width:55px;text-align:center;font-weight:700;font-size:.78rem;color:#0b2a4a}
+.comparison-grid{display:grid;gap:10px;margin:10px 0}
+.comparison-variable{background:#fff;border:1px solid #d0dae8;border-radius:10px;padding:10px 14px}
+.comparison-variable-title{font-weight:700;color:#0b2a4a;font-size:.85rem;margin-bottom:8px}
+.comparison-bars{display:flex;gap:6px;align-items:flex-end;height:80px;padding:0 4px}
+.comparison-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.comparison-bar{width:100%;border-radius:6px 6px 0 0;min-height:4px}
+.comparison-bar-label{font-size:.7rem;color:#5a6f88;font-weight:700}
+.comparison-bar-value{font-size:.7rem;font-weight:700;color:#0b2a4a}
+.assignment-chip{display:inline-block;background:#d4edda;color:#155724;padding:2px 8px;border-radius:12px;font-size:.7rem;margin:2px}
+.assign-modal-teacher{display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #e5ecf5}
+.test-selector-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:#f0f4fa;padding:10px 14px;border-radius:10px;margin-bottom:10px}
+.test-checkbox-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.test-checkbox-label{display:flex;align-items:center;gap:6px;font-size:.82rem;cursor:pointer;padding:6px 10px;background:#fff;border-radius:8px;border:1px solid #d0dae8}
+.actions-table{width:100%;border-collapse:collapse;font-size:.78rem;margin-top:8px}
+.actions-table th{background:#1b4a7a;color:#fff;padding:8px;font-weight:600;font-size:.74rem}
+.actions-table td{padding:7px 8px;border:1px solid #d0dae8;font-size:.76rem}
+.actions-table tr:nth-child(even) td{background:#f7faff}
+.group-mode-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:start}
+.group-students-panel{background:#eef3fb;border:2px solid #1b4a7a;border-radius:12px;padding:12px}
+.group-info-panel{background:#f0f4fa;border:1px solid #d0dae8;border-radius:12px;padding:12px}
+@media(max-width:700px){header{flex-direction:column;align-items:stretch;gap:8px}.tabs button{padding:8px 12px;font-size:.75rem}.panel{padding:16px}.grid{grid-template-columns:1fr}.form-row{flex-direction:column}.group-mode-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+        <h1>🛡️ سامانه ضد قلدری</h1>
+        <div class="subtitle">نسخه V18</div>
+        <div id="loginFormView">
+            <div class="form-group"><label>نقش</label><select id="loginRole">
+                <option value="admin">مدیر</option><option value="counselor">مشاور</option>
+                <option value="teacher">معلم</option><option value="parent">والدین</option>
+            </select></div>
+            <div class="form-group"><label>نام کاربری</label><input type="text" id="loginUsername"></div>
+            <div class="form-group"><label>رمز</label><input type="password" id="loginPassword"></div>
+            <button class="btn" onclick="doLogin()">🔐 ورود</button>
+            <div class="login-msg" id="loginMsg"></div>
+            <div class="login-alt">مدرسه جدید؟ <a onclick="showRegister()">ثبت‌نام</a></div>
+        </div>
+        <div id="registerFormView" style="display:none;">
+            <div class="form-group"><label>نام مدرسه</label><input type="text" id="regSchoolName"></div>
+            <div class="form-group"><label>نام کاربری مدیر</label><input type="text" id="regUsername"></div>
+            <div class="form-group"><label>رمز</label><input type="password" id="regPassword"></div>
+            <button class="btn" onclick="doRegister()">✅ ثبت‌نام</button>
+            <div class="login-msg" id="registerMsg"></div>
+            <div class="login-alt"><a onclick="showLogin()">بازگشت</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="credentialsModal">
+    <div class="modal" style="max-width:920px;">
+        <h2>🔑 اعتبارنامه‌ها</h2>
+        <div style="background:#eef3fb;border:1px solid #d0dae8;border-radius:12px;padding:14px 16px;margin-bottom:16px;">
+            <div class="form-row">
+                <div class="form-group"><label>نقش</label><select id="credRole" onchange="onCredRoleChange()">
+                    <option value="counselor">مشاور</option><option value="teacher">معلم</option><option value="parent">والدین</option>
+                </select></div>
+                <div class="form-group"><label>نام</label><input type="text" id="credName"></div>
+                <div class="form-group"><label>کد ملی</label><input type="text" id="credNationalId" maxlength="10"></div>
+            </div>
+            <div class="form-group" id="credStudentSelectWrap" style="display:none;">
+                <label>دانش‌آموز</label><select id="credStudentSelect"></select>
+            </div>
+            <button class="btn" onclick="addCredential()">➕ افزودن</button>
+            <div id="credAddFeedback" class="mt-8 text-muted"></div>
+        </div>
+        <div id="credentialsContent"></div>
+        <div class="flex mt-16" style="justify-content:flex-end;">
+            <button class="btn btn-outline" onclick="closeModal('credentialsModal')">بستن</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="locationModal">
+    <div class="modal" style="max-width:520px;">
+        <h2>📍 مکان‌ها</h2>
+        <div id="locationList" style="max-height:280px;overflow-y:auto;margin-bottom:14px;"></div>
+        <div class="form-group"><label>مکان جدید</label><input type="text" id="newLocationName"></div>
+        <div class="flex" style="justify-content:flex-end;">
+            <button class="btn btn-outline" onclick="closeModal('locationModal')">بستن</button>
+            <button class="btn" onclick="saveNewLocation()">➕ افزودن</button>
+        </div>
+        <div id="locationModalMsg" class="mt-8 text-muted"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="assignTeachersModal">
+    <div class="modal" style="max-width:600px;">
+        <h2>👨‍🏫 تخصیص معلمین به کلاس <span id="assignClassTitle"></span></h2>
+        <div id="assignTeacherList" style="max-height:400px;overflow-y:auto;margin-bottom:14px;"></div>
+        <div class="flex" style="justify-content:flex-end;">
+            <button class="btn btn-outline" onclick="closeModal('assignTeachersModal')">انصراف</button>
+            <button class="btn" onclick="saveClassAssignments()">💾 ذخیره</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="observationsModal">
+    <div class="modal" style="max-width:1000px;">
+        <h2>📝 مشاهدات رفتاری</h2>
+        <div class="flex mb-8">
+            <select id="obsFilterSource" onchange="renderObservationsList()" style="padding:6px 14px;border:1px solid #d0dae8;border-radius:20px;">
+                <option value="">همه</option><option value="teacher">معلمان</option><option value="parent">والدین</option>
+            </select>
+            <select id="obsFilterStudent" onchange="renderObservationsList()" style="padding:6px 14px;border:1px solid #d0dae8;border-radius:20px;">
+                <option value="">همه دانش‌آموزان</option>
+            </select>
+        </div>
+        <div id="observationsList"></div>
+        <div class="flex mt-16" style="justify-content:flex-end;">
+            <button class="btn btn-outline" onclick="closeModal('observationsModal')">بستن</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="compReportModal">
+    <div class="modal" style="max-width:1200px;">
+        <div class="flex mb-8" style="justify-content:space-between;">
+            <h2>📊 گزارش جامع</h2>
+            <div class="flex">
+                <button class="btn btn-word btn-sm" onclick="downloadCompReportWord()">📄 Word</button>
+                <button class="btn btn-outline btn-sm" onclick="printCompReport()">🖨️ چاپ</button>
+            </div>
+        </div>
+        <div id="compReportContent"></div>
+        <div class="flex mt-16" style="justify-content:flex-end;">
+            <button class="btn btn-outline" onclick="closeModal('compReportModal')">بستن</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="chartModal">
+    <div class="modal" style="max-width:1000px;">
+        <h2>📊 نمودار نمرات T</h2>
+        <div id="chartModalContent"></div>
+        <div class="flex mt-16" style="justify-content:flex-end;">
+            <button class="btn btn-outline" onclick="closeModal('chartModal')">بستن</button>
+        </div>
+    </div>
+</div>
+
+<div class="app" id="app" style="display:none;">
+    <header>
+        <div><h1>🛡️ سامانه ضد قلدری <small>V18 – مدرسه: <span id="schoolNameDisplay">—</span></small></h1></div>
+        <div class="flex">
+            <span class="role-badge" id="userBadge">👤 —</span>
+            <button class="icon-btn" onclick="doLogout()">🚪 خروج</button>
+            <button class="icon-btn" id="resetBtn" onclick="resetAll()" style="background:rgba(176,42,55,.4);display:none;">🔄</button>
+        </div>
+    </header>
+
+    <div class="tabs" id="tabsContainer">
+        <button class="active" data-panel="dashboard">📊 داشبورد</button>
+        <button data-panel="students" data-role="admin">👥 دانش‌آموزان</button>
+        <button data-panel="incidents" data-role="admin,counselor,teacher">⚠️ حوادث</button>
+        <button data-panel="screening" data-role="counselor">📋 غربالگری</button>
+        <button data-panel="cases" data-role="admin,counselor">📁 پرونده‌ها</button>
+        <button data-panel="interventions" data-role="counselor">🎯 مداخلات</button>
+        <button data-panel="teacher-panel" data-role="teacher">🧑‍🏫 کلاس من</button>
+        <button data-panel="parent-panel" data-role="parent">👪 فرزند من</button>
+        <button data-panel="riskmap" data-role="admin,counselor">🗺️ نقشه خطر</button>
+        <button data-panel="outcomes" data-role="admin,counselor">📈 پیامدها</button>
+    </div>
+
+    <div id="panel-dashboard" class="panel active">
+        <h2>📊 داشبورد</h2>
+        <div class="grid">
+            <div class="card"><h3>📌 سطوح خطر</h3>
+                <div class="stat"><span class="label">🟢 سبز</span><span class="value" id="greenCount">0</span></div>
+                <div class="stat"><span class="label">🟡 زرد</span><span class="value" id="yellowCount">0</span></div>
+                <div class="stat"><span class="label">🟠 نارنجی</span><span class="value" id="orangeCount">0</span></div>
+                <div class="stat"><span class="label">🔴 قرمز</span><span class="value" id="redCount">0</span></div>
+                <div class="stat"><span class="label"><strong>جمع</strong></span><span class="value" id="totalStudents">0</span></div>
+            </div>
+            <div class="card"><h3>📈 شاخص‌ها</h3>
+                <div class="stat"><span class="label">حوادث تأییدشده</span><span class="value" id="confirmedIncidents">0</span></div>
+                <div class="stat"><span class="label">پرونده فعال</span><span class="value" id="activeCases">0</span></div>
+                <div class="stat"><span class="label">ارجاعات در انتظار</span><span class="value" id="pendingReferrals">0</span></div>
+                <div class="stat"><span class="label">مشاهدات معلمان</span><span class="value" id="teacherObsCount">0</span></div>
+                <div class="stat"><span class="label">مشاهدات والدین</span><span class="value" id="parentObsCount">0</span></div>
+            </div>
+            <div class="card"><h3>🏫 شیوع</h3>
+                <div class="stat"><span class="label">خطر کلی</span><span class="value" id="schoolRiskLevel">—</span></div>
+                <div class="stat"><span class="label">🔴 قربانی</span><span class="value" id="victimPrevalence">—</span></div>
+                <div class="stat"><span class="label">⚠️ قلدری</span><span class="value" id="perpPrevalence">—</span></div>
+                <div class="stat"><span class="label">📊 کلی</span><span class="value" id="overallPrevalence">—</span></div>
+            </div>
+            <div class="card"><h3>⚡ توصیه‌ها</h3><ul id="smartSuggestions" class="suggestion-list"></ul></div>
+        </div>
+    </div>
+
+    <div id="panel-students" class="panel">
+        <h2>👥 دانش‌آموزان</h2>
+        <div class="card">
+            <h3>📥 افزودن گروهی</h3>
+            <div class="flex">
+                <input type="file" id="excelFileInput" class="file-input-hidden" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)">
+                <button class="btn btn-excel" onclick="document.getElementById('excelFileInput').click()">📤 انتخاب فایل</button>
+                <button class="btn btn-outline" onclick="downloadExcelTemplate()">📥 قالب</button>
+                <button class="btn btn-outline" id="credentialsBtn" onclick="showCredentials()">🔑 اعتبارنامه‌ها</button>
+            </div>
+            <div id="excelImportFeedback" class="mt-8 text-muted"></div>
+        </div>
+        <div class="card">
+            <h3>افزودن تکی</h3>
+            <div class="form-row">
+                <div class="form-group"><label>نام *</label><input type="text" id="studentFirstName"></div>
+                <div class="form-group"><label>نام خانوادگی *</label><input type="text" id="studentLastName"></div>
+                <div class="form-group"><label>نوع</label><select id="studentSchoolType"><option>دولتی</option><option>غیر انتفاعی</option><option>سایر</option></select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>مقطع</label><select id="studentGradeLevel"><option>ابتدایی</option><option>متوسطه اول</option><option>متوسطه دوم</option><option>هنرستان</option></select></div>
+                <div class="form-group"><label>پایه</label><select id="studentGrade"></select></div>
+                <div class="form-group"><label>کلاس</label><input type="text" id="studentClass"></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>نام پدر</label><input type="text" id="studentFatherName"></div>
+                <div class="form-group"><label>کد ملی پدر *</label><input type="text" id="studentFatherNationalId" maxlength="10"></div>
+            </div>
+            <button class="btn" id="addStudentBtn">➕ افزودن</button>
+            <div id="studentFeedback" class="mt-8 text-muted"></div>
+        </div>
+        <div class="card">
+            <h3>👨‍💼 مشاوران و معلمان</h3>
+            <div class="form-row">
+                <div class="form-group"><label>نقش *</label><select id="staffRole"><option value="counselor">مشاور</option><option value="teacher">معلم</option></select></div>
+                <div class="form-group"><label>نام *</label><input type="text" id="staffFirstName"></div>
+                <div class="form-group"><label>نام خانوادگی *</label><input type="text" id="staffLastName"></div>
+                <div class="form-group"><label>کد ملی *</label><input type="text" id="staffNationalId" maxlength="10"></div>
+                <div class="form-group" style="display:flex;align-items:flex-end;"><button class="btn" id="addStaffBtn">➕</button></div>
+            </div>
+            <div id="staffFeedback" class="mt-8 text-muted"></div>
+            <div id="staffList" class="mt-16"></div>
+        </div>
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="document.getElementById('studentsListBody').classList.toggle('open')">
+                <h3 style="margin:0;">لیست دانش‌آموزان</h3>
+                <span>▼</span>
+            </div>
+            <div class="collapsible-body" id="studentsListBody">
+                <div style="overflow-x:auto;margin-top:12px;">
+                    <table><thead><tr><th>کد</th><th>نام</th><th>نام‌خانوادگی</th><th>مقطع</th><th>پایه</th><th>کلاس</th><th>نام پدر</th><th>خطر</th><th>معلمین</th><th>عملیات</th></tr></thead>
+                    <tbody id="studentsTableBody"></tbody></table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-incidents" class="panel">
+        <h2>⚠️ حوادث</h2>
+        <div class="card">
+            <h3>ثبت حادثه</h3>
+            <div class="form-row">
+                <div class="form-group"><label>نوع</label><select id="incidentType">
+                    <option value="خشونت فیزیکی">خشونت فیزیکی</option><option value="پرخاشگری کلامی">پرخاشگری کلامی</option>
+                    <option value="طرد اجتماعی">طرد اجتماعی</option><option value="آزار سایبری">آزار سایبری</option>
+                    <option value="تهدید">تهدید</option><option value="شایعه پراکنی">شایعه پراکنی</option>
+                    <option value="گرفتن وسایل">گرفتن وسایل</option><option value="سایر">سایر</option>
+                </select></div>
+                <div class="form-group" id="customTypeContainer" style="display:none;"><label>نوع دلخواه</label><input type="text" id="customIncidentType"></div>
+                <div class="form-group"><label>مکان</label>
+                    <select id="incidentLocation"></select>
+                    <button type="button" class="btn btn-outline btn-sm mt-8" id="manageLocationsBtn" onclick="openLocationModal()">📍 مدیریت مکان‌ها</button>
+                </div>
+                <div class="form-group"><label>شدت</label><select id="incidentSeverity"><option value="1">۱</option><option value="2">۲</option><option value="3" selected>۳</option><option value="4">۴</option><option value="5">۵</option></select></div>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>قربانی *</label><select id="incidentVictim"></select></div>
+                <div class="form-group"><label>متهم (اختیاری)</label><select id="incidentPerpetrator"></select></div>
+                <div class="form-group"><label>منبع</label><select id="incidentSource">
+                    <option value="دانش‌آموز">دانش‌آموز</option><option value="معلم">معلم</option>
+                    <option value="والدین">والدین</option><option value="کادر">کادر</option><option value="ناشناس">ناشناس</option>
+                </select></div>
+            </div>
+            <div class="form-group"><label>توضیحات</label><textarea id="incidentDescription"></textarea></div>
+            <div class="flex"><button class="btn" id="submitIncidentBtn">ثبت</button><button class="btn btn-outline" id="submitAnonymousIncidentBtn">ناشناس</button></div>
+            <div id="incidentFeedback" class="mt-8 text-muted"></div>
+        </div>
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" onclick="document.getElementById('incidentsListBody').classList.toggle('open')">
+                <h3 style="margin:0;">📋 حوادث ثبت‌شده</h3>
+                <span>▼</span>
+            </div>
+            <div class="collapsible-body" id="incidentsListBody">
+                <div style="overflow-x:auto;margin-top:12px;">
+                    <table><thead><tr><th>شناسه</th><th>نوع</th><th>مکان</th><th>شدت</th><th>قربانی</th><th>منبع</th><th>وضعیت</th><th>عملیات</th></tr></thead>
+                    <tbody id="incidentsTableBody"></tbody></table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-screening" class="panel">
+        <h2>📋 غربالگری</h2>
+        <div class="card">
+            <div class="flex mb-8">
+                <select id="screeningStudentSelect" style="padding:8px 16px;border:1px solid #d0dae8;border-radius:30px;flex:1;min-width:200px;"></select>
+                <button class="btn" id="startScreeningBtn">📝 شروع</button>
+            </div>
+            <div class="help-text mb-8">آزمون‌های مورد نظر را انتخاب کنید. نمره T با میانگین ۵۰ و انحراف ۱۰.</div>
+            <div id="screeningTestSelector" style="display:none;"></div>
+            <div id="screeningQuestionnaires" style="display:none;margin-top:16px;"></div>
+        </div>
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;cursor:pointer;" onclick="toggleScreeningReferences()">
+                <span style="font-weight:700;">📚 منابع</span><span id="screeningRefArrow">▼</span>
+            </div>
+            <div class="collapsible-body" id="screeningRefBody"><div id="screeningRefContent" style="padding-top:10px;"></div></div>
+        </div>
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <h3>📊 تاریخچه (نمرات T)</h3>
+                <button class="btn btn-outline btn-sm" onclick="openChartModalForAll()">📊 نمودار مقایسه‌ای همه</button>
+            </div>
+            <div style="overflow-x:auto;">
+                <table class="screening-history-table">
+                    <thead><tr><th>دانش‌آموز</th><th>دوره</th><th>قربانی</th><th>قلدری</th><th>انزوا</th><th>جرأت</th><th>فشار</th><th>تعلق</th><th>کمک</th><th>تماشاگر</th><th>تاریخ</th><th>نمودار</th></tr></thead>
+                    <tbody id="screeningResultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-cases" class="panel">
+        <h2>📁 پرونده‌ها</h2>
+        <div class="flex mb-8" style="justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" id="viewObsBtn" onclick="openObservationsModal()" style="display:none;">📝 مشاهدات رفتاری</button>
+        </div>
+        <div class="case-subtabs">
+            <button class="case-subtab active" data-sub="cases-list" onclick="switchCaseSubtab('cases-list',this)">📁 پرونده‌ها</button>
+            <button class="case-subtab" data-sub="referrals" onclick="switchCaseSubtab('referrals',this)" id="casesReferralsSubtab">📨 ارجاعات</button>
+            <button class="case-subtab" data-sub="report" onclick="switchCaseSubtab('report',this)">📊 گزارش جامع</button>
+        </div>
+        <div id="casesub-cases-list" class="case-subpanel active">
+            <div class="grid">
+                <div class="card"><h3>پرونده‌های فعال</h3><ul id="activeCasesList" style="list-style:none;padding:0;"></ul></div>
+                <div class="card" id="createCaseCard" style="display:none;">
+                    <h3>ایجاد پرونده</h3>
+                    <div class="form-group"><label>دانش‌آموز</label><select id="caseStudentSelect"></select></div>
+                    <div class="form-group"><label>سطح خطر</label><select id="caseRiskLevel"><option value="yellow">زرد</option><option value="orange" selected>نارنجی</option><option value="red">قرمز</option></select></div>
+                    <button class="btn" id="createCaseBtn">ایجاد</button>
+                    <div id="caseCreateFeedback" class="mt-8 text-muted"></div>
+                </div>
+            </div>
+            <div class="card" id="adminReferralCard" style="display:none;">
+                <h3>📨 ارجاع به مشاور</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>دانش‌آموز *</label><select id="adminReferralStudent"></select></div>
+                    <div class="form-group"><label>اولویت</label><select id="adminReferralPriority"><option value="normal">عادی</option><option value="urgent">فوری</option></select></div>
+                </div>
+                <div class="form-group"><label>توضیحات *</label><textarea id="adminReferralDesc"></textarea></div>
+                <button class="btn" id="submitAdminReferralBtn">📤 ثبت</button>
+                <div id="adminReferralFeedback" class="mt-8 text-muted"></div>
+            </div>
+            <div class="card" id="counselorActionCard" style="display:none;">
+                <h3>📝 ثبت اقدام</h3>
+                <div class="form-row">
+                    <div class="form-group"><label>پرونده</label><select id="caseActionSelect"></select></div>
+                    <div class="form-group"><label>نوع اقدام</label><select id="caseActionType" onchange="onCaseActionTypeChange()">
+                        <option value="note">یادداشت</option>
+                        <option value="session_held">جلسه برگزار شد</option>
+                        <option value="followup">پیگیری</option>
+                        <option value="reassessment">بازارزیابی</option>
+                        <option value="parent_contact">تماس با والدین</option>
+                        <option value="teacher_contact">هماهنگی با معلم</option>
+                        <option value="external_referral">ارجاع به خارج مدرسه</option>
+                        <option value="goal_update">به‌روزرسانی هدف</option>
+                        <option value="crisis">وضعیت بحرانی</option>
+                        <option value="close">بستن پرونده</option>
+                        <option value="other">سایر (نوع دلخواه)</option>
+                    </select></div>
+                </div>
+                <div class="form-group" id="customCaseActionWrap" style="display:none;">
+                    <label>عنوان اقدام دلخواه *</label>
+                    <input type="text" id="customCaseActionType" placeholder="مثلاً: جلسه مشترک والدین و معلم">
+                </div>
+                <div class="form-group"><label>توضیحات</label><textarea id="caseActionDesc"></textarea></div>
+                <button class="btn" id="addCaseActionBtn">ثبت</button>
+                <div id="caseActionFeedback" class="mt-8 text-muted"></div>
+            </div>
+            <div class="card">
+                <h3>📋 سابقه اقدامات ثبت‌شده</h3>
+                <div id="caseActionsTable"></div>
+            </div>
+        </div>
+        <div id="casesub-referrals" class="case-subpanel">
+            <div class="card"><h3 id="referralsTitle">📨 ارجاعات</h3><div id="referralsInbox"></div></div>
+        </div>
+        <div id="casesub-report" class="case-subpanel">
+            <div class="card">
+                <h3>📊 گزارش جامع</h3>
+                <div class="help-text mb-8">گزارش شامل تمام دانش‌آموزانی است که پرونده، غربالگری، مداخله یا ارجاع دارند. برای مشاهده کلیک کنید.</div>
+                <button class="btn btn-word" onclick="openCompReportModal()">📊 مشاهده گزارش جامع</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-interventions" class="panel">
+        <div style="margin-bottom:8px;">
+            <button class="btn btn-outline btn-sm" onclick="toggleModuleLibrary()">📚 کتابخانه</button>
+        </div>
+        <div class="collapsible-body" id="moduleLibraryBody" style="margin-bottom:10px;">
+            <div style="padding:10px;background:#fff;border:1px solid #d0dae8;border-radius:10px;font-size:.82rem;">
+                <strong>فردی:</strong> E01 قربانی، E02 قلدری، E03 انزوا، E04 جرأت، E05 فشار، E06 تعلق، E07 کمک، E08 تماشاگر<br>
+                <strong>گروهی:</strong> G01-G08 (متناظر با ۸ متغیر)
+            </div>
+        </div>
+        <h2>🎯 مداخلات</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>تخصیص</h3>
+                <div class="form-group">
+                    <label>حالت</label>
+                    <div class="mode-toggle">
+                        <button class="mode-btn active" id="modeIndividualBtn" onclick="setInterventionMode('individual')">👤 فردی</button>
+                        <button class="mode-btn" id="modeGroupBtn" onclick="setInterventionMode('group')">👥 گروهی</button>
+                    </div>
+                </div>
+                <div class="form-group" id="individualStudentContainer"><label>دانش‌آموز</label><select id="individualStudentSelect"></select></div>
+                <div class="form-group" id="groupStudentsContainer" style="display:none;">
+                    <div class="group-mode-grid">
+                        <div class="group-students-panel">
+                            <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;margin-bottom:8px;" onclick="document.getElementById('groupStudentsList').classList.toggle('open')">
+                                <label style="margin:0;cursor:pointer;">👥 دانش‌آموزان دارای پرونده فعال</label>
+                                <span style="font-size:.8rem;">▼</span>
+                            </div>
+                            <div id="groupStudentsList" class="group-students-list open" style="max-height:300px;"></div>
+                        </div>
+                        <div class="group-info-panel">
+                            <p class="text-muted" style="font-size:.82rem;line-height:1.9;">
+                                💡 <strong>راهنمای انتخاب گروهی:</strong><br>
+                                ۱) دانش‌آموزان مورد نظر را از <strong>ستون سمت راست</strong> تیک بزنید<br>
+                                ۲) مداخله گروهی را از فهرست پایین انتخاب کنید<br>
+                                ۳) روی «📋 مداخله» بزنید تا جدول جلسات و منابع را ببینید<br>
+                                ۴) روی «🎯 تخصیص» بزنید تا برای همه انتخاب‌شده‌ها ثبت شود
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group"><label>مداخله</label><select id="interventionModuleSelect" onchange="renderInterventionDetails()"></select></div>
+                <div class="flex" style="margin:8px 0;">
+                    <button class="btn" onclick="toggleInterventionDetails()">📋 مداخله</button>
+                    <button class="btn" id="assignInterventionBtn">🎯 تخصیص</button>
+                </div>
+                <div id="interventionDetailsBox" style="display:none;"></div>
+                <div id="interventionFeedback" class="mt-8 text-muted"></div>
+            </div>
+        </div>
+        <div class="card">
+            <div style="display:flex;justify-content:space-between;cursor:pointer;" onclick="toggleHistory()">
+                <span style="font-weight:700;">📜 تاریخچه</span><span id="historyArrow">▼</span>
+            </div>
+            <div class="collapsible-body" id="historyBody"><div id="historyContent" style="padding-top:10px;"></div></div>
+        </div>
+    </div>
+
+    <div id="panel-teacher-panel" class="panel">
+        <h2>🧑‍🏫 کلاس من</h2>
+        <div class="card"><h3>📋 دانش‌آموزان من</h3><div id="teacherStudentsList"></div></div>
+        <div class="card">
+            <h3>ثبت مشاهده</h3>
+            <div class="form-row">
+                <div class="form-group"><label>دانش‌آموز</label><select id="teacherObsStudent"></select></div>
+                <div class="form-group"><label>نوع</label><select id="teacherObsType">
+                    <option>طرد اجتماعی</option><option>پرخاشگری کلامی</option><option>انزوا</option>
+                    <option>قلدری فیزیکی</option><option>کمک‌خواهی</option><option>رفتار مثبت</option>
+                    <option value="سایر">سایر</option>
+                </select></div>
+            </div>
+            <div class="form-group" id="customObsTypeWrap" style="display:none;"><label>نوع دلخواه *</label><input type="text" id="customObsType"></div>
+            <div class="form-group"><label>توضیحات *</label><textarea id="teacherObsDesc"></textarea></div>
+            <button class="btn" id="submitTeacherObsBtn">ثبت</button>
+            <div id="teacherObsFeedback" class="mt-8 text-muted"></div>
+        </div>
+    </div>
+
+    <div id="panel-parent-panel" class="panel">
+        <h2>👪 فرزند من – <span id="parentChildName">(—)</span></h2>
+        <div class="form-group" id="parentChildSelectorWrap" style="display:none;max-width:340px;">
+            <label>انتخاب فرزند</label><select id="parentChildSelect" onchange="onParentChildChange(this.value)"></select>
+        </div>
+        <div class="grid">
+            <div class="card"><h3>وضعیت</h3>
+                <div class="stat"><span class="label">غربالگری</span><span class="value" id="parentScreeningStatus">—</span></div>
+                <div class="stat"><span class="label">خطر</span><span class="value" id="parentRiskLevel">—</span></div>
+                <div class="stat"><span class="label">قربانی</span><span class="value" id="parentVictimScore">—</span></div>
+                <div class="stat"><span class="label">قلدری</span><span class="value" id="parentPerpScore">—</span></div>
+                <div class="stat"><span class="label">مداخله</span><span class="value" id="parentActiveModule">—</span></div>
+            </div>
+            <div class="card"><h3>⚡ توصیه‌ها</h3><ul id="parentSuggestions" class="suggestion-list"></ul></div>
+        </div>
+        <div class="card">
+            <h3>ثبت مشاهده</h3>
+            <div class="form-group"><label>توضیحات</label><textarea id="parentObservationDesc"></textarea></div>
+            <button class="btn btn-sm" id="submitParentObsBtn">ثبت</button>
+            <div id="parentObsFeedback" class="mt-8 text-muted"></div>
+        </div>
+    </div>
+
+    <div id="panel-riskmap" class="panel">
+        <h2>🗺️ نقشه خطر</h2>
+        <div class="card">
+            <div class="grid" id="riskMapContainer" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));"></div>
+            <div class="mt-16"><p id="riskMapInsight" class="text-muted"></p></div>
+            <button class="btn btn-sm mt-8" id="refreshRiskMap">🔄</button>
+        </div>
+    </div>
+
+    <div id="panel-outcomes" class="panel">
+        <h2>📈 پیامدها</h2>
+        <div class="card">
+            <div class="grid">
+                <div class="card">
+                    <h3>میانگین T (آخرین غربالگری همه)</h3>
+                    <div class="stat"><span class="label">قربانی‌شدن</span><span class="value" id="outcomeVictimization">—</span></div>
+                    <div class="stat"><span class="label">رفتار قلدرانه</span><span class="value" id="outcomeBully">—</span></div>
+                    <div class="stat"><span class="label">انزوای اجتماعی</span><span class="value" id="outcomeIsolation">—</span></div>
+                    <div class="stat"><span class="label">جرأت‌ورزی</span><span class="value" id="outcomeAssertiveness">—</span></div>
+                    <div class="stat"><span class="label">فشار همسالان</span><span class="value" id="outcomePeer">—</span></div>
+                    <div class="stat"><span class="label">تعلق به مدرسه</span><span class="value" id="outcomeBelonging">—</span></div>
+                    <div class="stat"><span class="label">موانع کمک‌طلبی</span><span class="value" id="outcomeHelp">—</span></div>
+                    <div class="stat"><span class="label">رفتار تماشاگر</span><span class="value" id="outcomeBystander">—</span></div>
+                    <div class="stat"><span class="label">پرونده‌های بسته</span><span class="value" id="outcomeClosedCases">0</span></div>
+                </div>
+                <div class="card">
+                    <h3>گزارش فردی (نمودار مقایسه‌ای)</h3>
+                    <select id="outcomeStudentSelect"></select>
+                    <div class="mt-8"><button class="btn btn-outline btn-sm" onclick="openChartModalForSelected()">📊 نمودار مقایسه‌ای</button></div>
+                    <div id="outcomeIndividualReport" class="mt-8"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== CONSTANTS =====
+const ROOT_KEY='antiBullyingRoot_V18';
+const SCHOOL_DB_PREFIX='antiBullyingSchool_V18_';
+const SESSION_KEY='antiBullyingSession_V18';
+const DEFAULT_LOCATIONS=['حیاط جنوبی','حیاط شمالی','راهروی طبقه اول','راهروی طبقه دوم','راهروی طبقه سوم','کلاس درس','آبخوری','سلف','سرویس بهداشتی','کتابخانه','سالن ورزشی','پله‌ها','ورودی مدرسه'];
+const LEVEL_FA={green:'سبز',yellow:'زرد',orange:'نارنجی',red:'قرمز'};
+const ACTION_LABELS={'note':'یادداشت','session_held':'جلسه برگزار شد','followup':'پیگیری','reassessment':'بازارزیابی','parent_contact':'تماس با والدین','teacher_contact':'هماهنگی با معلم','external_referral':'ارجاع به خارج مدرسه','goal_update':'به‌روزرسانی هدف','crisis':'وضعیت بحرانی','close':'بستن پرونده'};
+
+let currentSession=null;
+let currentParentChildId=null;
+let currentScreeningStudentId=null;
+let currentScreeningAnswers={};
+let currentScreeningSelectedTests=[];
+let currentAssignClass=null;
+let currentInterventionMode='individual';
+
+// ===== T-NORMS =====
+const T_NORMS={
+    victim:{mean:15.5,sd:5.2,label:'قربانی‌شدن',invert:false},
+    bully:{mean:14.2,sd:5.0,label:'رفتار قلدرانه',invert:false},
+    isolation:{mean:22.5,sd:6.0,label:'انزوای اجتماعی',invert:false},
+    assert:{mean:28.5,sd:5.5,label:'جرأت‌ورزی',invert:true},
+    peer:{mean:20.0,sd:6.0,label:'فشار همسالان',invert:false},
+    belong:{mean:28.5,sd:5.8,label:'تعلق به مدرسه',invert:true},
+    help:{mean:20.5,sd:5.5,label:'موانع کمک‌طلبی',invert:false},
+    bystander:{mean:24.0,sd:5.5,label:'رفتار تماشاگر',invert:true}
+};
+
+// ⚠️ پایان بخش ۱ — ادامه در بخش ۲
+// ===== QUESTIONNAIRES (FULL TEXT) =====
+const QUESTIONNAIRES={
+    victim:{
+        title:'مقیاس قربانی‌شدن اولویوس',
+        source:'Olweus Bully/Victim Questionnaire (1994) – فرم ایرانی: رضایور و همکاران (۱۳۹۲)',
+        items:[
+            'در دو ماه گذشته، چند بار توسط همکلاسی‌ها مورد آزار کلامی (مسخره کردن، صدا کردن با اسم بد، تهدید شفاهی) قرار گرفته‌ام؟',
+            'در دو ماه گذشته، چند بار توسط همکلاسی‌ها به‌صورت فیزیکی (زدن، هل دادن، لگد زدن، کتک زدن) آزار دیده‌ام؟',
+            'در دو ماه گذشته، چند بار وسایل شخصی من (کتاب، کیف، لباس، تلفن همراه) توسط همکلاسی‌ها گرفته یا عمداً خراب شده است؟',
+            'در دو ماه گذشته، چند بار توسط همکلاسی‌ها از جمع دوستان طرد شده‌ام (مثلاً در بازی یا گروه شرکت داده نشده‌ام)؟',
+            'در دو ماه گذشته، چند بار شایعه یا دروغ درباره من توسط همکلاسی‌ها پخش شده است؟',
+            'در دو ماه گذشته، چند بار توسط همکلاسی‌ها تهدید شده‌ام (مثلاً «بعد از مدرسه کارت را می‌سازم»)؟',
+            'در دو ماه گذشته، چند بار در فضای مجازی (پیام، شبکه اجتماعی، بازی آنلاین) توسط همکلاسی‌ها مورد آزار قرار گرفته‌ام؟',
+            'در دو ماه گذشته، چند بار به‌خاطر قلدری همکلاسی‌ها از رفتن به مدرسه احساس ناراحتی، ترس یا بی‌اشتهایی کرده‌ام؟'
+        ]
+    },
+    bully:{
+        title:'پرسشنامه قلدری اسپلیج و هولت',
+        source:'Espelage & Holt Illinois Bully Scale (2001) – فرم ایرانی: چالمه (۱۳۹۲)',
+        items:[
+            'در دو ماه گذشته، چند بار همکلاسی‌ای را مسخره کرده یا به او اسم بد داده‌ام؟',
+            'در دو ماه گذشته، چند بار همکلاسی‌ای را به‌صورت فیزیکی (زدن، هل دادن، لگد زدن) آزار داده‌ام؟',
+            'در دو ماه گذشته، چند بار وسایل همکلاسی‌ای را بدون اجازه گرفته یا عمداً خراب کرده‌ام؟',
+            'در دو ماه گذشته، چند بار همکلاسی‌ای را از جمع دوستان طرد کرده‌ام (مثلاً در بازی شرکت نداده‌ام)؟',
+            'در دو ماه گذشته، چند بار شایعه یا دروغ درباره همکلاسی‌ای پخش کرده‌ام؟',
+            'در دو ماه گذشته، چند بار همکلاسی‌ای را تهدید کرده‌ام؟',
+            'در دو ماه گذشته، چند بار در فضای مجازی همکلاسی‌ای را آزار داده‌ام (پیام توهین‌آمیز، انتشار عکس، مسخره کردن آنلاین)؟',
+            'در دو ماه گذشته، چند بار با گروهی از همکلاسی‌ها یک نفر را اذیت کرده‌ام؟'
+        ]
+    },
+    isolation:{
+        title:'پرسشنامه انزوای اجتماعی چلپی و امیرکافی',
+        source:'چلپی و امیرکافی (۱۳۸۳) – مجله جامعه‌شناسی ایران',
+        items:[
+            'احساس می‌کنم در مدرسه دوست صمیمی ندارم که بتوانم با او درد دل کنم.',
+            'احساس می‌کنم همکلاسی‌هایم مرا نادیده می‌گیرند و به من توجه نمی‌کنند.',
+            'در زنگ تفریح ترجیح می‌دهم تنها باشم تا اینکه با همکلاسی‌ها وقت بگذرانم.',
+            'احساس می‌کنم هیچ‌کس مرا درک نمی‌کند و به احساساتم اهمیت نمی‌دهد.',
+            'احساس می‌کنم از جمع همکلاسی‌ها کنار گذاشته شده‌ام و جای من بین آن‌ها نیست.',
+            'در فعالیت‌های گروهی کلاس (کار گروهی، اردو، بازی) معمولاً تنها می‌مانم.',
+            'احساس می‌کنم توانایی برقراری ارتباط با دیگران را ندارم و از ارتباط می‌ترسم.',
+            'وقتی مشکلی دارم، کسی را ندارم که با او مشورت کنم یا از او کمک بخواهم.'
+        ]
+    },
+    assert:{
+        title:'مقیاس جرأت‌ورزی گمبریل و ریچی',
+        source:'Gambrill & Richey Assertiveness Scale (1975) – فرم ایرانی: گلی و همکاران (۱۴۰۰)',
+        items:[
+            'اگر همکلاسی‌ام از من چیزی بخواهد که نمی‌خواهم انجام دهم، می‌توانم محترمانه «نه» بگویم.',
+            'اگر کسی در صف نوبت را رعایت نکند، می‌توانم به او تذکر بدهم و نوبتم را مطالبه کنم.',
+            'می‌توانم احساسات منفی‌ام (ناراحتی، خشم، دلخوری) را به‌صورت مناسب و بدون پرخاشگری بیان کنم.',
+            'اگر مورد بی‌احترامی یا توهین قرار بگیرم، می‌توانم از خودم دفاع کنم و ساکت نمانم.',
+            'می‌توانم از دیگران (معلم، دوست، والدین) درخواست کمک کنم وقتی واقعاً به آن نیاز دارم.',
+            'می‌توانم در جمع همکلاسی‌ها نظر مخالف یا متفاوت خودم را بیان کنم بدون اینکه بترسم.',
+            'اگر معلمی به من انتقاد ناعادلانه کند، می‌توانم مؤدبانه توضیح بدهم و از خودم دفاع کنم.',
+            'می‌توانم در موقعیت‌های فشار گروهی، موضع خودم را حفظ کنم و تسلیم نشوم.'
+        ]
+    },
+    peer:{
+        title:'مقیاس فشار همسالان',
+        source:'Steinberg (2008) – Developmental Review – فرم اقتباسی برای دانش‌آموزان ایرانی',
+        items:[
+            'وقتی دوستانم کاری انجام می‌دهند، احساس می‌کنم باید همرنگ جماعت شوم و مثل آن‌ها رفتار کنم.',
+            'اگر دوستانم از من بخواهند کاری خلاف مقررات مدرسه انجام دهم، برایم سخت است که «نه» بگویم.',
+            'برای اینکه از گروه دوستان طرد نشوم، گاهی کارهایی می‌کنم که واقعاً نمی‌خواهم.',
+            'نظر دوستانم درباره ظاهر، رفتار یا انتخاب‌هایم برایم بسیار مهم است و ممکن است تغییرش دهم.',
+            'اگر دوستانم مرا تحت فشار بگذارند (مسخره‌ام کنند یا تهدیدم کنند)، ممکن است تصمیمم را عوض کنم.',
+            'احساس می‌کنم باید مثل بقیه همکلاسی‌ها باشم تا پذیرفته شوم و از جمع بیرون نمانم.',
+            'وقتی دوستانم در کاری (مثلاً تقلب، قلدری، مسخره کردن) شریک می‌شوند، من هم احساس اجبار به همراهی می‌کنم.',
+            'گاهی به‌خاطر حرف دوستانم، کاری کرده‌ام که بعداً پشیمان شدم و آرزو کردم کاش نمی‌کردم.'
+        ]
+    },
+    belong:{
+        title:'پرسشنامه احساس تعلق به مدرسه',
+        source:'Berry, Beatty & Watt (2004) – فرم ایرانی: مکین و کلانتر کوشه (۱۳۹۴)',
+        items:[
+            'احساس می‌کنم جزء واقعی از این مدرسه هستم و به آن تعلق دارم.',
+            'احساس می‌کنم در مدرسه به من احترام می‌گذارند و من را جدی می‌گیرند.',
+            'معلمان و کادر مدرسه به من اهمیت می‌دهند و نگران پیشرفت من هستند.',
+            'از بودن در مدرسه احساس خوشحالی و رضایت می‌کنم.',
+            'احساس می‌کنم با همکلاسی‌هایم پیوند نزدیک و دوستانه دارم.',
+            'در فعالیت‌های مدرسه (جشن‌ها، مسابقات، گروه‌ها) مشارکت داده می‌شوم و نقش دارم.',
+            'احساس می‌کنم در مدرسه جای من همین‌جاست و به این مکان تعلق دارم.',
+            'به مدرسه‌ام احساس وفاداری و تعلق دارم و از آن دفاع می‌کنم.'
+        ]
+    },
+    help:{
+        title:'مقیاس موانع کمک‌طلبی روان‌شناختی',
+        source:'Barriers to Mental Help-Seeking (Klaff et al., 2020) – اقتباس برای دانش‌آموزان',
+        items:[
+            'اگر مشکلی داشته باشم، از اینکه دیگران درباره من قضاوت کنند یا فکر بد کنند می‌ترسم.',
+            'احساس می‌کنم اگر از مشاور یا بزرگتر کمک بگیرم، ضعیف به نظر می‌رسم و آبرویم می‌رود.',
+            'نمی‌دانم در مدرسه از چه کسی می‌توانم کمک بگیرم یا با چه کسی صحبت کنم.',
+            'از اینکه مشکلاتم را با یک بزرگسال (معلم، مشاور، والدین) در میان بگذارم، خجالت می‌کشم.',
+            'احساس می‌کنم کمک خواستن نشانه ناتوانی است و باید خودم همه چیز را حل کنم.',
+            'به بزرگسالان مدرسه برای حفظ رازداری و اینکه حرفم را جایی نگویند اعتماد ندارم.',
+            'ترجیح می‌دهم مشکلاتم را خودم به تنهایی حل کنم تا از دیگران کمک بخواهم.',
+            'اگر مورد قلدری قرار بگیرم، از ترس تلافی یا بدتر شدن وضعیت، به کسی نمی‌گویم.'
+        ]
+    },
+    bystander:{
+        title:'پرسشنامه رفتار تماشاگر',
+        source:'Bystander Behavior Scale – Salmivalli (2014) – Theory Into Practice',
+        items:[
+            'وقتی می‌بینم همکلاسی‌ام مورد قلدری قرار می‌گیرد، سعی می‌کنم به او کمک کنم.',
+            'وقتی شاهد قلدری هستم، از قربانی دفاع می‌کنم و کنارش می‌مانم.',
+            'وقتی شاهد قلدری هستم، به معلم یا یک بزرگسال مورد اعتماد اطلاع می‌دهم.',
+            'وقتی شاهد قلدری هستم، سعی می‌کنم حواس قلدر را پرت کنم یا موقعیت را آرام کنم.',
+            'وقتی شاهد قلدری هستم، معمولاً کاری نمی‌کنم و فقط منتظر می‌مانم تمام شود.',
+            'گاهی با قلدر همراهی می‌کنم یا او را تشویق می‌کنم (مثلاً می‌خندم یا فیلم می‌گیرم).',
+            'وقتی شاهد قلدری هستم، از ترس اینکه هدف بعدی من باشم، سکوت می‌کنم و چیزی نمی‌گویم.',
+            'احساس می‌کنم مسئولیت کمک به قربانی بر عهده من نیست و باید دیگران (معلم، مدیر) حل کنند.'
+        ]
+    },
+    _reverse_bystander:[5,6,7,8]
+};
+
+const SCREENING_REFERENCES={
+    fa:[
+        'رضایور، م. و همکاران (۱۳۹۲). هنجاریابی پرسشنامه قلدری/قربانی اولویوس در دانش‌آموزان ایرانی. مجله روان‌شناسی بالینی، ۵(۲)، ۱-۱۲.',
+        'چالمه، ر. (۱۳۹۲). بررسی ویژگی‌های روان‌سنجی مقیاس قلدری ایلی‌نویز در دانش‌آموزان ایرانی. فصلنامه روان‌شناسی مدرسه، ۲(۳)، ۴۵-۶۲.',
+        'چلپی، م. و امیرکافی، م. (۱۳۸۳). بررسی انزوای اجتماعی در شهر تهران. مجله جامعه‌شناسی ایران، ۵(۲)، ۳۴-۵۸.',
+        'گلی، س. و همکاران (۱۴۰۰). اعتباریابی مقیاس جرأت‌ورزی گمبریل و ریچی در دانش‌آموزان. مجله روان‌شناسی تربیتی، ۱۷(۵۸)، ۱۲۳-۱۴۰.',
+        'مکین، س. و کلانتر کوشه، س.م. (۱۳۹۴). اعتباریابی پرسشنامه احساس تعلق به مدرسه. پژوهش‌های روان‌شناسی تربیتی، ۱۱(۳۶)، ۹۵-۱۱۶.'
+    ],
+    en:[
+        'Olweus, D. (1994). Bullying at school: Basic facts and effects of a school based intervention program. Journal of Child Psychology and Psychiatry, 35(7), 1171–1190.',
+        'Espelage, D. L., & Holt, M. K. (2001). Bullying and victimization during early adolescence. Journal of Emotional Abuse, 2(2-3), 123–142.',
+        'Gambrill, E. D., & Richey, C. A. (1975). An assertion inventory for use in assessment and research. Behavior Therapy, 6(4), 550–561.',
+        'Berry, J. W., Beatty, J. M., & Watt, R. J. (2004). School belonging and social support. Journal of Youth and Adolescence, 33(6), 487–500.',
+        'Salmivalli, C. (2014). Participant roles in bullying. Theory Into Practice, 53(4), 286–292.'
+    ]
+};
+
+// ===== INDIVIDUAL INTERVENTIONS (with clear scenarios and procedures) =====
+// ⚠️ اصلاح: همه سناریوها با متن کامل و مشخص نوشته شده‌اند.
+// ⚠️ اصلاح: به‌جای علائم < > و >=، از عبارت‌های فارسی «حداقل»، «بیشتر از»، «کمتر از» استفاده شده.
+const INTERVENTION_DETAILS={
+    'E01':{title:'مداخله فردی - قربانی‌شدن',time:'۴۵-۵۰ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز می‌تواند حداقل ۲ موقعیت قلدری که تجربه کرده را توصیف کند، برای هر کدام یک هیجان نام ببرد، و یک واکنش رفتاری خود را توضیح دهد.',
+            equipment:'تخته سفید + ۲ ماژیک رنگی • ۳ کارت سناریو A5 (متن کامل سناریوها در ستون نحوه اجرا) • برگه ثبت پاسخ A4 • خودکار',
+            procedure:'مشاور ابتدا مفهوم «چرخه قلدری» را به زبان ساده توضیح می‌دهد: هر حادثه قلدری ۴ مرحله دارد — (۱) شروع: چه چیزی باعث شد؟ (مثلاً یک نگاه یا حرف)؛ (۲) واکنش قلدر: قلدر چه کاری کرد؟ (مثلاً هل داد یا مسخره کرد)؛ (۳) واکنش قربانی: دانش‌آموز چه احساسی داشت و چه کاری کرد؟ (مثلاً سکوت کرد یا گریه کرد)؛ (۴) تشدید: آیا ادامه پیدا کرد؟ سپس مشاور سه سناریو را که روی کارت‌ها نوشته شده، یکی‌یکی می‌خواند:\n\nسناریوی ۱ (قلدری کلامی): «در زنگ ناهار، وقتی از کنار میز گروهی از همکلاسی‌ها رد می‌شوی، یکی از آن‌ها با صدای بلند می‌گوید "این یارو رو ببین!" و بقیه می‌خندند. این کار هر روز تکرار می‌شود.»\n\nسناریوی ۲ (قلدری فیزیکی): «در صف سرویس مدرسه، دانش‌آموزی که پشت سرت ایستاده، ناگهان از پشت به تو هل می‌دهد و کتاب‌هایت روی زمین می‌ریزد. وقتی برمی‌گردی، می‌بینی او می‌خندد.»\n\nسناریوی ۳ (طرد اجتماعی): «همکلاسی‌هایت برای تولد یکی از بچه‌ها برنامه دارند. وقتی از آن‌ها می‌پرسی "من هم می‌توانم بیایم؟" می‌گویند "نه، تو را نمی‌خواهیم" و می‌روند.»\n\nبعد از خواندن هر سناریو، مشاور سه سؤال می‌پرسد و پاسخ‌ها را در برگه ثبت می‌کند:\nسؤال ۱: «این موقعیت چقدر شبیه تجربه‌های خودت است؟» (دانش‌آموز از ۰ تا ۱۰ نمره می‌دهد؛ ۰ = اصلاً شبیه نیست، ۱۰ = کاملاً شبیه است)\nسؤال ۲: «اگر این اتفاق برای تو افتاده باشد، آن روز چه احساسی داشتی؟» (منتظر کلمه مشخص مثل خشم، غم، ترس، شرم، تنهایی)\nسؤال ۳: «در آن موقعیت چه کاری انجام دادی؟» (مثلاً فرار کردم، سکوت کردم، جواب دادم، به معلم گفتم)',
+            criterion:'۱) دانش‌آموز حداقل ۲ سناریو از ۳ سناریو را با نمره شباهت ۷ یا بیشتر انتخاب می‌کند.\n۲) برای هر موقعیت حداقل یک هیجان دقیق (خشم، غم، ترس، شرم، تنهایی) با کلمه بیان می‌کند.\n۳) برای هر موقعیت حداقل یک واکنش رفتاری که در آن موقعیت داشته را توضیح می‌دهد.\nمشاور در برگه ثبت، برای هر سناریو یک چک‌لیست ۳ موردی (شباهت + هیجان + واکنش) را کامل می‌کند.',
+            duration:45
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز تکنیک STOP را در ۳ سناریوی شبیه‌سازی‌شده حداقل با ۳ مرحله از ۴ مرحله صحیح اجرا می‌کند.',
+            equipment:'کارت A4 با ۴ مرحله STOP (بزرگ و خوانا) • سه سناریوی چاپ‌شده (متن کامل در ستون نحوه اجرا) • فضای باز ۳ در ۳ متر برای ایفای نقش • چک‌لیست مشاهده ۴ موردی',
+            procedure:'مشاور ابتدا هر ۴ مرحله تکنیک STOP را خودش نشان می‌دهد (مدل‌سازی):\n\nمرحله S (Stop = ایست): دست راست را با کف به جلو بالا بیاور و با صدای رسا بگو «ایست!» و ۲ قدم از موقعیت فاصله بگیر (بدون بحث و بدون دعوا).\nمرحله T (Take a breath = نفس بکش): چشمانت را ببند، ۴ ثانیه از بینی نفس بکش، ۲ ثانیه نگه دار، ۶ ثانیه از دهان بیرون بده.\nمرحله O (Observe = نگاه کن): چشمانت را باز کن، اطراف را نگاه کن و نزدیک‌ترین بزرگسال امن (معلم، مشاور، ناظم، والدین) را پیدا کن.\nمرحله P (Proceed = اقدام کن): به سمت آن بزرگسال برو و بگو «کمک می‌خواهم».\n\nسپس مشاور نقش قلدر را بازی می‌کند و سه سناریو را اجرا می‌کند:\n\nسناریوی ۱: «در راهرو، همکلاسی‌ات تو را "بی‌عرضه" صدا می‌زند و می‌خندد.»\nسناریوی ۲: «در صف سرویس، یکی از پشت هللت می‌دهد.»\nسناریوی ۳: «در حیاط، یکی تهدید می‌کند "بعد از مدرسه کارت را می‌سازم".»\n\nبعد از هر اجرا، مشاور بازخورد فوری می‌دهد (چه خوب بود، چه بهبود یابد) و اگر مرحله‌ای جا افتاد، همان سناریو دوباره تمرین می‌شود.',
+            criterion:'در هر ۳ سناریو، دانش‌آموز حداقل ۳ مرحله از ۴ مرحله STOP را صحیح انجام می‌دهد.\nمشاور برای هر سناریو یک چک‌لیست ۴ موردی (S/T/O/P) پر می‌کند.\nاگر در سناریویی کمتر از ۳ مرحله صحیح بود، دانش‌آموز همان سناریو را دوباره تمرین می‌کند تا حداقل ۳ از ۴ به دست آید.',
+            duration:50
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز یک نقشه شبکه حمایتی ترسیم‌شده دارد که شامل حداقل ۱ فرد امن در مدرسه با ستاره و حداقل ۲ نفر در خانواده است، و می‌تواند جمله درخواست کمک را ۳ بار روان و بدون تردید بیان کند.',
+            equipment:'کاغذ A3 • ماژیک رنگی (۳ رنگ) • برچسب ستاره • کارت جمله کمک با متن کامل',
+            procedure:'مشاور کاغذ A3 و ماژیک رنگی می‌دهد و از دانش‌آموز می‌خواهد ۳ دایره هم‌مرکز بکشد:\n• دایره وسط (کوچک) = خودت\n• دایره میانی = افراد نزدیک (دوستان، خانواده)\n• دایره بیرونی = افراد آشنا (معلمان، همکلاسی‌ها، کادر مدرسه)\n\nاز دانش‌آموز می‌خواهد نام افراد را در هر دایره بنویسد. سپس می‌پرسد:\n«از کدام یک از این افراد می‌توانی در مدرسه کمک بگیری؟»\nدانش‌آموز حداقل یک نفر را با برچسب ستاره به‌عنوان «فرد امن در مدرسه» علامت می‌زند.\n\nسپس مشاور جمله کمک را آموزش می‌دهد:\n«[نام فرد امن]، من یک مشکل دارم و به کمک نیاز دارم. آیا الان وقت داری که با من صحبت کنی؟»\n\nدانش‌آموز این جمله را ۳ بار تکرار می‌کند:\nبار ۱: با مشاور (به‌عنوان تمرین)\nبار ۲: با تماس چشمی و رو به روی مشاور\nبار ۳: با صدای رسا (طوری که از فاصله ۳ متری شنیده شود)',
+            criterion:'۱) دانش‌آموز حداقل ۱ فرد امن در مدرسه را با ستاره مشخص می‌کند.\n۲) حداقل ۲ نفر در حلقه خانواده یا دوستان نزدیک نام می‌برد.\n۳) جمله درخواست کمک را ۳ بار روان (بدون مکث بیش از ۲ ثانیه) و با تماس چشمی بیان می‌کند.\nمشاور با چک‌لیست ۳ موردی ارزیابی می‌کند.',
+            duration:45
+        }
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳). مداخلات قلدری: مرور نظام‌مند پژوهش‌های ایران. پژوهش‌های کیفی در علوم رفتاری، ۳(۱)، ۶۷-۸۰.'],
+    refs_en:['Olweus, D., & Limber, S. P. (2010). Bullying in school: Evaluation and dissemination of the Olweus Bullying Prevention Program. American Journal of Orthopsychiatry, 80(1), 124–134. https://doi.org/10.1111/j.1939-0025.2010.01015.x','Ttofi, M. M., & Farrington, D. P. (2011). Effectiveness of school-based programs to reduce bullying. Journal of Experimental Criminology, 7(1), 27–56. https://doi.org/10.1007/s11292-010-9109-1']},
+    'E02':{title:'مداخله فردی - رفتار قلدرانه',time:'۴۵-۵۰ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز حداقل ۳ پیامد منفی برای خود و حداقل ۲ پیامد برای قربانی نام می‌برد.',
+            equipment:'کلیپ ۵ دقیقه‌ای از پیامدهای قلدری • تخته + ماژیک • جدول ۴ ستونه A4 • خودکار',
+            procedure:'مشاور ابتدا کلیپ ۵ دقیقه‌ای نمایش می‌دهد که در آن پیامدهای قلدری برای قربانی (غم، ترس از مدرسه، افت تحصیلی)، برای تماشاگر (احساس گناه)، برای خود قلدر (تنبیه، از دست دادن دوستان، مشکل قانونی) و برای خانواده (نگرانی، شرم) نشان داده می‌شود.\n\nسپس روی تخته جدول ۴ ستونه می‌کشد:\nستون ۱: قربانی | ستون ۲: تماشاگر | ستون ۳: خود قلدر | ستون ۴: خانواده\n\nاز دانش‌آموز می‌پرسد: «اگر تو جای قلدر بودی، هر یک از این افراد چه آسیب می‌دیدند؟» و پاسخ‌ها را در هر ستون می‌نویسد.',
+            criterion:'۱) دانش‌آموز حداقل ۳ پیامد منفی برای خودش (مثلاً از دست دادن دوستان، تنبیه، احساس بد) نام می‌برد.\n۲) حداقل ۲ پیامد برای قربانی (مثلاً غم، ترس از مدرسه) بیان می‌کند.\n۳) جدول ۴ ستونه را با راهنمایی مشاور پر می‌کند و حداقل ۱ مورد در هر ستون دارد.',
+            duration:50
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز در حداقل ۲ موقعیت از ۳ موقعیت، احساس قربانی را به‌درستی تشخیص می‌دهد و تفاوت آن با احساس خودش را توضیح می‌دهد.',
+            equipment:'۳ کارت سناریو A5 (متن کامل در ستون نحوه اجرا) • برگه «کفش دیگری» A4 • خودکار',
+            procedure:'مشاور سه سناریو را یکی‌یکی می‌خواند:\n\nسناریوی ۱: «همکلاسی‌ات را به خاطر نمره پایینش در جمع مسخره می‌کنی و بقیه می‌خندند.»\nسناریوی ۲: «وسایل همکلاسی‌ات را پنهان می‌کنی و او گریه می‌کند و دنبالشان می‌گردد.»\nسناریوی ۳: «در گروه ورزشی، همکلاسی‌ات را از بازی بیرون می‌گذاری و می‌گویی "تو خوب بازی نمی‌کنی".»\n\nبرای هر سناریو، دانش‌آموز در برگه «کفش دیگری» می‌نویسد:\n«اگر من جای او بودم، چه احساسی داشتم؟»\n\nسپس مشاور پاسخ‌ها را با احساس واقعی خود دانش‌آموز (اگر جای قلدر بود) مقایسه می‌کند و توضیح می‌دهد چرا ممکن است احساس‌ها متفاوت باشد.',
+            criterion:'دانش‌آموز در حداقل ۲ از ۳ موقعیت، احساس قربانی را با کلمه دقیق (خجالت، غم، تنهایی، ترس) تشخیص می‌دهد و توضیح می‌دهد چرا آن احساس را دارد.\nمشاور با چک‌لیست ۳ موردی ارزیابی می‌کند.',
+            duration:45
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز برای هر رفتار قلدرانه خود حداقل ۲ جایگزین عملی می‌نویسد و تعهدنامه رفتاری را با ۳ هدف قابل اندازه‌گیری امضا می‌کند.',
+            equipment:'۵ کارت رفتار قلدرانه (مسخره کردن، هل دادن، طرد از جمع، شایعه‌پراکنی، آزار سایبری) • برگه جایگزین‌ها A4 • تعهدنامه چاپ‌شده با ۳ جای خالی • خودکار',
+            procedure:'مشاور ۵ کارت رفتار قلدرانه را روی میز می‌گذارد. برای هر کارت، دانش‌آموز باید حداقل ۲ جایگزین عملی و مشخص بنویسد. مثلاً:\n• برای «مسخره کردن»: (الف) وقتی عصبانی شدم، ۳ نفس عمیق می‌کشم و از موقعیت دور می‌شوم؛ (ب) به جای تمسخر، یک جمله مثبت به همکلاسی می‌گویم.\n• برای «هل دادن»: (الف) وقتی در صف عصبانی شدم، دستانم را در جیبم می‌گذارم؛ (ب) از معلم می‌خواهم کمک کند.\n\nمشاور جایگزین‌های مبهم (مثل «خودم را کنترل می‌کنم») را رد می‌کند و می‌گوید «دقیقاً چه کاری؟».\n\nسپس یک تعهدنامه چاپ‌شده با ۳ جای خالی تنظیم می‌شود. هر هدف باید سه بخش داشته باشد: چه کاری، چه زمانی، کجا. مثال:\n«این هفته، هر وقت عصبانی شدم، به جای داد زدن، ۳ نفس عمیق می‌کشم.»\n\nدر پایان، دانش‌آموز و مشاور هر دو تعهدنامه را امضا می‌کنند.',
+            criterion:'۱) دانش‌آموز حداقل ۲ جایگزین عملی و مشخص برای هر رفتار قلدرانه (در مجموع حداقل ۶ جایگزین) می‌نویسد.\n۲) تعهدنامه را با ۳ هدف رفتاری مشخص که «چه کاری، چه زمانی، کجا» را مشخص کرده، امضا می‌کند.\n۳) مشاور هم تعهدنامه را امضا می‌کند.',
+            duration:50
+        },
+        {
+            num:'۴',
+            goal:'دانش‌آموز حداقل یک موفقیت در اجرای جایگزین‌ها در هفته گذشته گزارش می‌دهد و یک هدف برای هفته آینده تعیین می‌کند.',
+            equipment:'تعهدنامه جلسه قبل • برگه گزارش هفتگی A4 • خودکار',
+            procedure:'مشاور تعهدنامه جلسه قبل را مرور می‌کند و می‌پرسد:\n«کدام هدف را موفق اجرا کردی؟ یک مثال مشخص بزن.»\n«کدام هدف سخت‌تر بود؟ چرا؟»\n\nپاسخ‌ها را در برگه گزارش هفتگی ثبت می‌کند. سپس یک هدف رفتاری کوچک و مشخص برای هفته آینده تعیین می‌کند (مثلاً «این هفته ۳ بار وقتی عصبانی شدم، ۳ نفس عمیق می‌کشم»).',
+            criterion:'۱) دانش‌آموز حداقل یک موفقیت مشخص با مثال عینی گزارش می‌دهد.\n۲) یک هدف مشخص و قابل اندازه‌گیری برای هفته آینده با کمک مشاور تعیین می‌کند.',
+            duration:30
+        }
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳). مداخلات قلدری. پژوهش‌های کیفی در علوم رفتاری، ۳(۱)، ۶۷-۸۰.'],
+    refs_en:['Durlak, J. A., Weissberg, R. P., Dymnicki, A. B., Taylor, R. D., & Schellinger, K. B. (2011). The impact of enhancing students\' social and emotional learning. Child Development, 82(1), 405–432. https://doi.org/10.1111/j.1467-8624.2010.01564.x','Gaffney, H., Ttofi, M. M., & Farrington, D. P. (2021). Effectiveness of school-based programs to reduce bullying. Campbell Systematic Reviews, 17(2), e1143. https://doi.org/10.1002/cl2.1143']},
+    'E03':{title:'مداخله فردی - انزوای اجتماعی',time:'۴۰-۵۰ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز نقشه اجتماعی خود را رسم می‌کند و حداقل ۲ نفر در حلقه دوستان و حداقل ۱ مانع ارتباطی را شناسایی می‌کند.',
+            equipment:'کاغذ A3 • ماژیک ۳ رنگ • برچسب • برگه موانع A4',
+            procedure:'مشاور از دانش‌آموز می‌خواهد ۳ دایره هم‌مرکز بکشد:\n• دایره وسط (کوچک) = خودت\n• دایره میانی = دوستان نزدیک\n• دایره بیرونی = همکلاسی‌های معمولی\n\nاز دانش‌آموز می‌خواهد نام افراد را در هر دایره بنویسد.\n\nسپس می‌پرسد: «چه چیزی باعث می‌شود نتوانی به حلقه دوستان نزدیک‌تر شوی؟» و پاسخ‌ها را در برگه موانع می‌نویسد. مثال‌های موانع: ترس از طرد شدن، خجالتی بودن، نداشتن موضوع صحبت، تجربه بد قبلی.',
+            criterion:'۱) دانش‌آموز حداقل ۲ نفر در حلقه دوستان یا همکلاسی‌های معمولی نام می‌برد.\n۲) حداقل یک مانع ارتباطی مشخص (مثلاً «نمی‌دانم چه بگویم»، «می‌ترسم مسخره شوم») بیان می‌کند.',
+            duration:40
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز سه جمله شروع مکالمه را حفظ می‌کند و در ایفای نقش با مشاور حداقل ۲ بار به‌درستی به‌کار می‌گیرد.',
+            equipment:'۳ کارت جمله شروع (متن کامل در ستون نحوه اجرا) • ۲ صندلی برای ایفای نقش',
+            procedure:'مشاور سه جمله شروع مکالمه را روی کارت می‌نویسد و توضیح می‌دهد:\n\nجمله ۱: «سلام، تکلیف ریاضی را فهمیدی؟ می‌شود کمکم کنی؟» (شروع با درخواست کمک = راحت‌ترین راه شروع)\nجمله ۲: «کتابی که دستت داری خوبه؟ من دنبال کتاب جدید می‌گردم.» (شروع با تعریف یا سؤال درباره چیزی که طرف دارد)\nجمله ۳: «می‌شود در بازی گروهی با شما باشم؟» (شروع با درخواست پیوستن)\n\nمشاور ابتدا هر جمله را خودش مدل‌سازی می‌کند (با تماس چشمی، لبخند ملایم، تن صدای رسا).\nسپس دانش‌آموز با مشاور (که نقش همکلاسی را بازی می‌کند) هر سه جمله را تمرین می‌کند. بعد از هر اجرا، بازخورد فوری داده می‌شود.',
+            criterion:'دانش‌آموز در ایفای نقش، هر سه جمله را با:\n۱) تماس چشمی (بدون نگاه به زمین یا دیوار)\n۲) صدای رسا (قابل شنیدن در فاصله ۳ متری)\n۳) بدون توقف بیش از ۲ ثانیه\nبیان می‌کند. مشاور با چک‌لیست ۳ موردی ارزیابی می‌کند.',
+            duration:45
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز در یک فعالیت گروهی ۳-۴ نفره حداقل ۲ تعامل موفق (شروع مکالمه + دریافت پاسخ مثبت) ثبت می‌کند.',
+            equipment:'پازل ۲۰ تکه یا بازی کارتی ساده • میز و صندلی برای ۳-۴ نفر • فرم مشاهده ۲ ستونه',
+            procedure:'مشاور یک فعالیت گروهی کوچک طراحی می‌کند: ساخت پازل ۲۰ تکه یا بازی کارتی ساده. اعضای گروه: دانش‌آموز + ۲ تا ۳ همکلاسی که از قبل هماهنگ شده‌اند.\n\nمشاور در گوشه اتاق می‌نشیند و روی فرم مشاهده ثبت می‌کند:\n• هر بار که دانش‌آموز شروع به مکالمه می‌کند (سؤال، پیشنهاد، تعریف) = یک علامت ✓\n• هر بار که پاسخ مثبت می‌گیرد (همکلاسی جواب می‌دهد، می‌خندد، ادامه می‌دهد) = یک علامت ✓ دوم\n\nبعد از فعالیت (۲۰-۲۵ دقیقه)، مشاور بازخورد فوری می‌دهد.',
+            criterion:'۱) دانش‌آموز حداقل ۲ بار شروع به مکالمه می‌کند (سؤال، پیشنهاد، تعریف).\n۲) حداقل ۲ بار پاسخ مثبت از همکلاسی دریافت می‌کند.\n۳) در طول فعالیت حداقل ۳ دقیقه در تعامل فعال است.\nمشاور با فرم مشاهده، موارد را ثبت می‌کند.',
+            duration:50
+        },
+        {
+            num:'۴',
+            goal:'دانش‌آموز برگه پیگیری روزانه را با حداقل ۳ تعامل موفق در طول هفته پر می‌کند.',
+            equipment:'برگه پیگیری روزانه A4 با ۴ ستون (روز / فرد / جمله‌ای که گفتم / واکنش او) • خودکار',
+            procedure:'مشاور برگه پیگیری چاپ‌شده می‌دهد. از دانش‌آموز می‌خواهد هر روز حداقل یک تعامل کوچک (سلام، سؤال، تعریف) با یک همکلاسی داشته باشد و در برگه ثبت کند.\n\nجلسه بعد، برگه مرور می‌شود و درباره موفقیت‌ها و موانع صحبت می‌شود.',
+            criterion:'دانش‌آموز برگه را با حداقل ۳ تعامل موفق در هفته پر می‌کند (هر ردیف: روز، نام فرد، جمله، واکنش). مشاور برگه را بررسی و امضا می‌کند.',
+            duration:30
+        }
+    ],refs_fa:['چلپی، مسعود؛ امیرکافی، مهدی (۱۳۸۳). بررسی انزوای اجتماعی در شهر تهران. مجله جامعه‌شناسی ایران، ۵(۲)، ۳۴-۵۸.'],
+    refs_en:['Hymel, S., & Asher, S. R. (1977). Assessment and training of isolated children\'s social skills. Paper presented at the Biennial Meeting of the Society for Research in Child Development.','Bierman, K. L., & Furman, W. (1984). The effects of social skills training and peer involvement. Child Development, 55(1), 151–162. https://doi.org/10.2307/1129841']},
+    'E04':{title:'مداخله فردی - جرأت‌ورزی',time:'۴۵-۵۵ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز حداقل ۵ جمله از ۸ جمله را در سه ستون (انفعالی، جرأت‌ورزانه، پرخاشگرانه) به‌درستی دسته‌بندی می‌کند.',
+            equipment:'۳ کارت بزرگ عنوان: انفعالی (آبی) / جرأت‌ورزانه (سبز) / پرخاشگرانه (قرمز) • ۸ کارت جمله (متن کامل در ستون نحوه اجرا) • تخته',
+            procedure:'مشاور سه کارت بزرگ با عنوان «انفعالی» (رنگ آبی)، «جرأت‌ورزانه» (رنگ سبز)، «پرخاشگرانه» (رنگ قرمز) روی میز می‌گذارد. سپس توضیح می‌دهد:\n• انفعالی: از حق خودت دفاع نمی‌کنی، ساکت می‌مانی، تن به خواسته ناحق می‌دهی.\n• جرأت‌ورزانه: از حق خودت دفاع می‌کنی، محترمانه و بدون توهین.\n• پرخاشگرانه: از حق خودت دفاع می‌کنی ولی با توهین، تهدید، یا حمله.\n\nسپس ۸ کارت جمله را روی میز می‌گذارد و از دانش‌آموز می‌خواهد هر جمله را زیر یکی از سه کارت بگذارد:\n۱. «باشه، هر چی تو بگی»\n۲. «من نمی‌خواهم این کار را بکنم»\n۳. «تو احمقی که این حرف را زدی»\n۴. «وقتی این حرف را می‌زنی، ناراحت می‌شوم»\n۵. «ساکت شو وگرنه می‌زنمت»\n۶. «می‌شود لطفاً نوبت را رعایت کنی؟»\n۷. «من نمی‌توانم، شرمنده»\n۸. «اگر دوباره این کار را بکنی، به معلم می‌گویم»\n\nبعد از دسته‌بندی، مشاور پاسخ صحیح را برای هر جمله توضیح می‌دهد.',
+            criterion:'دانش‌آموز حداقل ۵ جمله از ۸ جمله را در ستون صحیح قرار می‌دهد. مشاور پاسخ صحیح را توضیح می‌دهد (مثلاً «جمله ۴ چون فقط احساس را بیان می‌کند و توهین ندارد، جرأت‌ورزانه است»).',
+            duration:45
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز سه جمله «من» کامل و بدون پرخاشگری برای سه موقعیت مدرسه می‌نویسد.',
+            equipment:'فرمول جمله «من» روی تخته • برگه A4 با ۳ سناریو • خودکار',
+            procedure:'مشاور فرمول جمله «من» را روی تخته می‌نویسد:\n«من احساس [هیجان] می‌کنم وقتی [موقعیت] چون [دلیل]»\n\nمثال: «من احساس ناراحتی می‌کنم وقتی در صف هل داده می‌شوم چون احساس بی‌احترامی می‌کنم.»\n\nسپس ۳ سناریو را می‌دهد و از دانش‌آموز می‌خواهد برای هر کدام یک جمله «من» بنویسد:\nسناریوی ۱: دوستت بدون اجازه کتابت را برداشته.\nسناریوی ۲: در صف نوبت رعایت نمی‌شود.\nسناریوی ۳: همکلاسی‌ات حرف ناخوشایندی به تو زده.',
+            criterion:'دانش‌آموز ۳ جمله «من» کامل می‌نویسد که شامل هر سه بخش باشد (هیجان + موقعیت + دلیل)، بدون توهین یا تهدید.\nمشاور جملات را بررسی می‌کند و در صورت نقص، دانش‌آموز اصلاح می‌کند.',
+            duration:50
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز در حداقل ۲ موقعیت از ۳ موقعیت، پاسخ قاطعانه (بدون پرخاشگری و بدون فرار) می‌دهد.',
+            equipment:'۳ سناریو (متن کامل در ستون نحوه اجرا) • فضای باز ۳ در ۳ متر • چک‌لیست ۴ موردی',
+            procedure:'مشاور سه موقعیت را ایفای نقش می‌کند:\n\nسناریوی ۱: «همکلاسی‌ات از تو می‌خواهد تکلیفت را کپی کند و تو نمی‌خواهی.»\nسناریوی ۲: «کسی در صف نوبت را رعایت نمی‌کند و جلوی تو می‌ایستد.»\nسناریوی ۳: «معلم به تو انتقاد ناعادلانه می‌کند (مثلاً تقصیر کاری را که نکردی به گردنت می‌اندازد).»\n\nدر هر موقعیت، دانش‌آموز باید:\n• با تماس چشمی صحبت کند\n• با صدای رسا صحبت کند\n• بدون فحش، تهدید، یا توهین\n• بدون فرار یا سکوت\nپاسخ دهد.\n\nمشاور بعد از هر اجرا بازخورد فوری می‌دهد.',
+            criterion:'دانش‌آموز در حداقل ۲ از ۳ موقعیت، پاسخ قاطعانه می‌دهد (چک‌لیست ۴ موردی: تماس چشمی ✓، صدای رسا ✓، بدون پرخاشگری ✓، بدون فرار ✓).\nمشاور با چک‌لیست ۴ موردی ارزیابی می‌کند.',
+            duration:55
+        },
+        {
+            num:'۴',
+            goal:'دانش‌آموز برگه خودگزارشی را با حداقل ۲ موقعیت موفق در هفته پر می‌کند.',
+            equipment:'برگه خودگزارشی A4 (موقعیت / جمله‌ای که گفتم / واکنش طرف مقابل / احساس من) • خودکار',
+            procedure:'مشاور برگه خودگزارشی چاپ‌شده می‌دهد. از دانش‌آموز می‌خواهد حداقل ۲ بار در هفته از جمله‌های «من» یا پاسخ قاطعانه در موقعیت واقعی استفاده کند و در برگه ثبت کند.',
+            criterion:'دانش‌آموز برگه را با حداقل ۲ موقعیت واقعی پر می‌کند (هر ردیف کامل: موقعیت، جمله، واکنش، احساس). مشاور برگه را بررسی می‌کند.',
+            duration:30
+        }
+    ],refs_fa:['گلی، سعید؛ و همکاران (۱۴۰۰). اعتباریابی مقیاس جرأت‌ورزی گمبریل و ریچی. مجله روان‌شناسی تربیتی، ۱۷(۵۸)، ۱۲۳-۱۴۰.'],
+    refs_en:['Avşar, F., & Alkaya, S. A. (2017). Assertiveness training for school-aged children. Journal of Pediatric Nursing, 36, 186–190. https://doi.org/10.1016/j.pedn.2017.06.001','Pikas, A. (2002). New developments of the Shared Concern Method. School Psychology International, 23(3), 307–326. https://doi.org/10.1177/0143034302023003063']},
+    'E05':{title:'مداخله فردی - فشار همسالان',time:'۴۵-۵۰ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز حداقل ۲ موقعیت فشار همسالان را با جزئیات (چه کسی، کجا، چه فشاری) توصیف می‌کند.',
+            equipment:'۶ کارت سناریو A5 (متن کامل در ستون نحوه اجرا) • خودکار',
+            procedure:'مشاور ۶ کارت سناریو را روی میز می‌گذارد:\n\nکارت ۱: «دوستانت می‌خواهند در زنگ تفریح از دیوار مدرسه بالا بروی. تو می‌ترسی بیفتی.»\nکارت ۲: «گروهی از همکلاسی‌ها سیگار تعارف می‌کنند و می‌گویند "اگر نکشی بچه‌ای".»\nکارت ۳: «دوستانت می‌خواهند در امتحان تقلب کنی.»\nکارت ۴: «همکلاسی‌ها با تمسخر می‌گویند "اگر با ما نیایی، بچه‌ای".»\nکارت ۵: «دوستت می‌خواهد با او به کسی که دوستش نداری حرف ناخوشایند بزنی.»\nکارت ۶: «گروهی از تو می‌خواهند در قلدری به یک دانش‌آموز دیگر شریک شوی.»\n\nدانش‌آموز کارت‌هایی که تجربه کرده را انتخاب می‌کند و درباره هر کدام (چه کسی، کجا، چه فشاری) صحبت می‌کند.',
+            criterion:'دانش‌آموز حداقل ۲ کارت را انتخاب و برای هر کدام:\n۱) شخص یا گروه فشاردهنده\n۲) مکان\n۳) احساس خودش را بیان می‌کند.',
+            duration:45
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز سه تکنیک مقاومت را در موقعیت شبیه‌سازی‌شده به‌کار می‌گیرد.',
+            equipment:'۳ کارت تکنیک (متن کامل در ستون نحوه اجرا) • فضای باز • چک‌لیست ۳ موردی',
+            procedure:'مشاور سه تکنیک مقاومت را آموزش می‌دهد:\n\nتکنیک ۱ (نه قاطعانه): نگاه مستقیم + صدای محکم + جمله کوتاه «نه، نمی‌خواهم»\nتکنیک ۲ (بهانه آوردن): «باید بروم، مادرم منتظر است» یا «کار دارم»\nتکنیک ۳ (ترک موقعیت): «باشه، من بروم» و راه رفتن\n\nسپس یک موقعیت شبیه‌سازی‌شده (مثلاً فشار برای تقلب) اجرا می‌شود. دانش‌آموز باید هر سه تکنیک را در سه دور مختلف امتحان کند.',
+            criterion:'دانش‌آموز هر سه تکنیک (نه قاطعانه، بهانه آوردن، ترک موقعیت) را در موقعیت شبیه‌سازی‌شده اجرا می‌کند.\nمشاور با چک‌لیست ۳ موردی ارزیابی می‌کند که هر تکنیک به‌درستی اجرا شده (بدون خنده عصبی، بدون فرار بی‌صدا).',
+            duration:50
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز برگه تصمیم‌گیری ۵ مرحله‌ای را برای یک موقعیت واقعی کامل می‌کند.',
+            equipment:'برگه ۵ ستونه (مشکل / گزینه‌ها / پیامد هر گزینه / انتخاب / اجرا) • خودکار',
+            procedure:'مشاور برگه ۵ ستونه چاپ‌شده می‌دهد. دانش‌آموز یک موقعیت فشار واقعی (از جلسه ۱) انتخاب می‌کند و برگه را پر می‌کند:\n• ستون ۱: مشکل را در یک جمله بنویس.\n• ستون ۲: حداقل ۳ گزینه برای پاسخ بنویس.\n• ستون ۳: برای هر گزینه، پیامد مثبت و منفی را بنویس.\n• ستون ۴: کدام گزینه را انتخاب می‌کنی و چرا؟\n• ستون ۵: چه زمانی و چگونه آن را اجرا می‌کنی؟',
+            criterion:'دانش‌آموز برگه را با تمام ۵ ستون پر می‌کند:\n۱) مشکل مشخص\n۲) حداقل ۳ گزینه\n۳) پیامد هر گزینه\n۴) انتخاب نهایی با دلیل\n۵) برنامه اجرا (چه زمانی، چه کسی).',
+            duration:45
+        },
+        {
+            num:'۴',
+            goal:'دانش‌آموز در ایفای نقش با ۲ همسال، حداقل ۲ بار مقاومت موفق نشان می‌دهد.',
+            equipment:'۲ همکلاسی هماهنگ‌شده (نقش قلدر و ناظر) • فضای باز • فرم ثبت مقاومت',
+            procedure:'مشاور ۲ همکلاسی هماهنگ می‌کند. آن‌ها نقش قلدر و ناظر را بازی می‌کنند و فشار می‌آورند (مثلاً «اگر نیایی بچه‌ای»).\n\nدانش‌آموز باید حداقل ۲ بار از تکنیک‌های جلسه ۲ استفاده کند و مقاومت کند. مشاور و ناظر بازخورد می‌دهند.',
+            criterion:'دانش‌آموز حداقل ۲ بار مقاومت موفق (بدون تسلیم شدن، بدون دعوا، با استفاده از یکی از ۳ تکنیک) نشان می‌دهد.\nمشاور ثبت می‌کند.',
+            duration:50
+        }
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳). مداخلات قلدری. پژوهش‌های کیفی در علوم رفتاری، ۳(۱)، ۶۷-۸۰.'],
+    refs_en:['Steinberg, L. (2008). A social neuroscience perspective on adolescent risk-taking. Developmental Review, 28(1), 78–106. https://doi.org/10.1016/j.dr.2007.08.002','Steinberg, L., & Monahan, K. C. (2007). Resistance to peer influence. Developmental Psychology, 43(6), 1531–1543. https://doi.org/10.1037/0012-1649.43.6.1531','Hansen, W. B., & Graham, J. W. (1991). Peer pressure resistance training. Preventive Medicine, 20(3), 414–430. https://doi.org/10.1016/0091-7435(91)90039-7']},
+    'E06':{title:'مداخله فردی - تعلق به مدرسه',time:'۳۰-۴۵ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز حداقل ۳ جنبه مثبت و حداقل ۲ جنبه منفی مدرسه را شناسایی می‌کند.',
+            equipment:'کاغذ A3 دو ستونه • استیکر رنگی • خودکار',
+            procedure:'مشاور کاغذ A3 را به دو ستون تقسیم می‌کند:\nستون ۱: «چیزهایی که در مدرسه دوست دارم»\nستون ۲: «چیزهایی که در مدرسه اذیتم می‌کند»\n\nاز دانش‌آموز می‌خواهد با استیکرهای رنگی روی هر ستون بنویسد. بعد از نوشتن، برای هر مورد می‌پرسد «چرا؟» و پاسخ‌ها را در کنار استیکر ثبت می‌کند.',
+            criterion:'دانش‌آموز حداقل ۳ استیکر در ستون مثبت و ۲ استیکر در ستون منفی می‌چسباند و برای هر کدام یک دلیل کوتاه بیان می‌کند.',
+            duration:40
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز یک بزرگسال حامی در مدرسه انتخاب می‌کند و جمله شروع گفتگو را بدون تردید ۳ بار بیان می‌کند.',
+            equipment:'فهرست معلمان و کارکنان مدرسه • کارت جمله شروع (متن کامل در ستون نحوه اجرا)',
+            procedure:'مشاور فهرست معلمان و کارکنان مدرسه را روی کاغذ می‌نویسد. از دانش‌آموز می‌پرسد:\n«کدام‌یک را بیشتر می‌شناسی؟ با کدام راحت‌تری صحبت کنی؟»\n\nدانش‌آموز یک نفر را انتخاب می‌کند.\n\nسپس جمله شروع را آموزش می‌دهد:\n«سلام [نام فرد]، من [نام دانش‌آموز] هستم. می‌خواستم چند دقیقه با شما صحبت کنم. آیا الان وقت دارید؟»\n\nدانش‌آموز این جمله را ۳ بار تمرین می‌کند (بار ۱ با مشاور، بار ۲ با تماس چشمی، بار ۳ با صدای رسا).',
+            criterion:'۱) دانش‌آموز یک بزرگسال حامی مشخص می‌کند.\n۲) جمله شروع را ۳ بار با تماس چشمی و بدون تردید (بدون مکث بیش از ۲ ثانیه) بیان می‌کند.',
+            duration:45
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز فرم ثبت‌نام یک فعالیت فوق‌برنامه مدرسه را پر می‌کند.',
+            equipment:'فهرست فعالیت‌های فوق‌برنامه مدرسه (ورزشی، هنری، علمی، قرآنی) • فرم ثبت‌نام A4 • خودکار',
+            procedure:'مشاور فهرست فعالیت‌های فوق‌برنامه را ارائه می‌دهد:\n• ورزشی: فوتبال، والیبال، بسکتبال، شنا\n• هنری: نقاشی، خطاطی، تئاتر، موسیقی\n• علمی: رباتیک، نجوم، ریاضی\n• قرآنی: حفظ، قرائت\n\nدانش‌آموز یک فعالیت را انتخاب می‌کند. مشاور فرم ثبت‌نام را چاپ می‌کند و دانش‌آموز آن را پر می‌کند (نام، کلاس، فعالیت، امضا). مشاور قول می‌دهد فرم را به مربی مربوطه تحویل دهد.',
+            criterion:'دانش‌آموز فرم ثبت‌نام را کامل پر می‌کند (نام، کلاس، نام فعالیت، امضا) و به مشاور تحویل می‌دهد.',
+            duration:30
+        },
+        {
+            num:'۴',
+            goal:'دانش‌آموز حداقل یک تغییر مثبت در احساس تعلق گزارش می‌دهد و هدف بعدی را تعیین می‌کند.',
+            equipment:'برگه گزارش A4 • خودکار',
+            procedure:'مشاور درباره تجربه مشارکت در فعالیت فوق‌برنامه صحبت می‌کند:\n«چه حسی داشتی؟ چه کسی را دیدی؟ چه چیز خوب بود؟»\n\nسپس یک هدف کوچک بعدی تعیین می‌شود (مثلاً «این هفته با یک نفر از آن کلاس صحبت کن»).',
+            criterion:'دانش‌آموز:\n۱) حداقل یک تغییر مثبت (مثلاً «حالم بهتر شد»، «دوست جدید پیدا کردم») گزارش می‌دهد.\n۲) یک هدف بعدی مشخص با کمک مشاور تعیین می‌کند.',
+            duration:30
+        }
+    ],refs_fa:['مکین، سعیده؛ کلانتر کوشه، سیدمحمد (۱۳۹۴). اعتباریابی پرسشنامه احساس تعلق به مدرسه. پژوهش‌های روان‌شناسی تربیتی، ۱۱(۳۶)، ۹۵-۱۱۶.'],
+    refs_en:['Berry, J. W., Beatty, J. M., & Watt, R. J. (2004). School belonging and social support. Journal of Youth and Adolescence, 33(6), 487–500.','Learning Together. (2021). Moderated mediation analyses. Social Science & Medicine, 277, 113916. https://doi.org/10.1016/j.socscimed.2021.113916']},
+    'E07':{title:'مداخله فردی - موانع کمک‌طلبی',time:'۳۰-۴۵ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز حداقل ۳ مانع درونی و حداقل ۲ مانع بیرونی را شناسایی می‌کند.',
+            equipment:'تخته دو ستونه • برگه A4 • خودکار',
+            procedure:'مشاور روی تخته دو ستون می‌کشد:\nستون ۱: «موانع درونی» (چیزهایی که در خودت مانع کمک خواستن می‌شود)\nستون ۲: «موانع بیرونی» (چیزهایی که در بیرون مانع کمک خواستن می‌شود)\n\nمثال‌های درونی: خجالت، ترس از قضاوت، احساس ضعف، غرور.\nمثال‌های بیرونی: نمی‌دانم از کی بپرسم، ترس از تلافی، اعتماد نداشتن به رازداری.\n\nدانش‌آموز با راهنمایی مشاور، موانع خودش را در هر ستون می‌نویسد.',
+            criterion:'دانش‌آموز حداقل ۳ مانع درونی (مثلاً «خجالت می‌کشم»، «فکر می‌کنم ضعیف می‌شوم») و ۲ مانع بیرونی (مثلاً «نمی‌دانم از کی بپرسم»، «می‌ترسم تلافی کند») بیان می‌کند.',
+            duration:45
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز مسیر رسیدن به اتاق مشاور و دفتر معلم را روی نقشه مدرسه نشان می‌دهد.',
+            equipment:'نقشه چاپ‌شده مدرسه • ماژیک رنگی',
+            procedure:'مشاور نقشه مدرسه را چاپ می‌کند. مکان‌های حمایتی (اتاق مشاور، دفتر معلم، دفتر مدیر، بوفه) را علامت می‌زند.\n\nاز دانش‌آموز می‌خواهد با انگشت روی نقشه، از کلاس خودش به هر یک از این مکان‌ها مسیر را نشان دهد. مشاور می‌پرسد:\n«اگر لازم شد، کدام مسیر را انتخاب می‌کنی؟ چرا؟»',
+            criterion:'دانش‌آموز مسیر رسیدن به اتاق مشاور و دفتر معلم را روی نقشه به‌درستی نشان می‌دهد (حداقل ۲ مسیر).',
+            duration:30
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز سه جمله درخواست کمک را با تماس چشمی و صدای رسا بیان می‌کند.',
+            equipment:'۳ کارت جمله درخواست کمک (متن کامل در ستون نحوه اجرا) • فضای آرام',
+            procedure:'مشاور سه جمله را آموزش می‌دهد:\nجمله ۱: «می‌خواستم درباره چیزی صحبت کنم.»\nجمله ۲: «می‌توانم چند دقیقه وقت شما را بگیرم؟»\nجمله ۳: «به کمک نیاز دارم.»\n\nدانش‌آموز هر سه جمله را ۲ بار با مشاور تمرین می‌کند:\nبار اول: با تماس چشمی\nبار دوم: با صدای رسا\n\nمشاور بازخورد فوری می‌دهد.',
+            criterion:'دانش‌آموز هر سه جمله را با:\n۱) تماس چشمی (بدون نگاه به زمین)\n۲) صدای رسا (قابل شنیدن در فاصله ۳ متری)\n۳) بدون تردید (بدون مکث بیش از ۲ ثانیه)\nبیان می‌کند.',
+            duration:45
+        },
+        {
+            num:'۴',
+            goal:'دانش‌آموز حداقل یک بار درخواست کمک واقعی از یک بزرگسال انجام می‌دهد.',
+            equipment:'یک معلم هماهنگ‌شده • اتاق جلسه کوچک • فرم ثبت',
+            procedure:'مشاور یک معلم هماهنگ می‌کند. دانش‌آموز در یک جلسه کوتاه ۵ دقیقه‌ای، جمله درخواست کمک را به معلم می‌گوید (مثلاً «آقای/خانم [نام]، می‌توانم چند دقیقه وقت شما را بگیرم؟ یک سؤال داشتم»). مشاور در گوشه اتاق حضور دارد و بازخورد می‌دهد.',
+            criterion:'دانش‌آموز حداقل یک بار درخواست کمک واقعی از معلم انجام می‌دهد و جمله را به‌درستی بیان می‌کند. مشاور ثبت می‌کند.',
+            duration:40
+        }
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳). مداخلات قلدری.'],
+    refs_en:['Bjereld, Y., Daneback, K., & Petzold, M. (2017). Communication about bullying. Journal of Child and Family Studies, 26(3), 818–828.','Cheng, Y., & Lo, C. C. (2024). Help-seeking barriers. Children and Youth Services Review, 156, 107341. https://doi.org/10.1016/j.childyouth.2023.107341','Boulton, M. J., & Boulton, L. (2017). Modifying self-blame and disclosure. Journal of School Violence, 16(2), 166–180. https://doi.org/10.1080/15388220.2015.1106937']},
+    'E08':{title:'مداخله فردی - رفتار تماشاگر',time:'۳۰-۵۰ دقیقه',sessions:[
+        {
+            num:'۱',
+            goal:'دانش‌آموز نقش فعلی خود را با یک مثال واقعی توصیف می‌کند و تفاوت ۴ نقش تماشاگر را توضیح می‌دهد.',
+            equipment:'۴ کارت نقش (متن کامل در ستون نحوه اجرا) • برگه A4 • خودکار',
+            procedure:'مشاور ۴ کارت نقش روی میز می‌گذارد:\n\nکارت ۱ (حامی قربانی): «به قربانی کمک می‌کند، کنارش می‌ماند، او را از موقعیت دور می‌کند.»\nکارت ۲ (مدافع): «از قربانی دفاع می‌کند و به بزرگتر خبر می‌دهد.»\nکارت ۳ (بی‌تفاوت): «کاری نمی‌کند و منتظر می‌ماند تمام شود.»\nکارت ۴ (تقویت‌کننده قلدر): «می‌خندد، فیلم می‌گیرد، یا قلدر را تشویق می‌کند.»\n\nبرای هر نقش یک مثال واقعی از مدرسه بیان می‌شود. سپس مشاور می‌پرسد:\n«تو بیشتر کدام نقش را داری؟ یک مثال بزن.»',
+            criterion:'دانش‌آموز:\n۱) نقش فعلی خود را انتخاب می‌کند.\n۲) یک مثال واقعی که در آن این نقش را داشته، توصیف می‌کند (چه کسی، کجا، چه کاری).',
+            duration:45
+        },
+        {
+            num:'۲',
+            goal:'دانش‌آموز در حداقل ۲ از ۳ سناریو، تکنیک ۳D مناسب را انتخاب و اجرا می‌کند.',
+            equipment:'کارت ۳D (متن کامل در ستون نحوه اجرا) • ۳ سناریو (متن کامل در ستون نحوه اجرا)',
+            procedure:'مشاور تکنیک ۳D را آموزش می‌دهد:\n\nD1 = Distract (منحرف کردن): حواس قلدر را پرت کن. مثال: «هی، بیا با هم برویم توالت» یا «آقای معلم صدایت می‌کند».\nD2 = Delegate (واگذاری): به بزرگتر خبر بده. مثال: «آقای معلم، فلانی دارد اذیت می‌شود».\nD3 = Document (مستندسازی): اگر امن نیست، بعداً به بزرگتر خبر بده و جزئیات را بگو.\n\nسپس ۳ سناریو:\nسناریوی ۱: «در راهرو یکی قلدری می‌کند و بزرگتر نزدیک نیست.»\nسناریوی ۲: «در کلاس یکی مسخره می‌شود و معلم بیرون است.»\nسناریوی ۳: «در حیاط یک نفر هل داده می‌شود.»\n\nبرای هر سناریو، دانش‌آموز باید انتخاب کند کدام D مناسب است و آن را اجرا کند.',
+            criterion:'دانش‌آموز در حداقل ۲ از ۳ سناریو، تکنیک ۳D مناسب را انتخاب و به‌درستی اجرا می‌کند (مثلاً برای سناریوی ۱ «Delegate» انتخاب و جمله دقیق می‌گوید).',
+            duration:50
+        },
+        {
+            num:'۳',
+            goal:'دانش‌آموز حداقل یک بار در ایفای نقش، یکی از تکنیک‌های ۳D را با موفقیت اجرا می‌کند.',
+            equipment:'عروسک یا شیء به‌عنوان قربانی • فضای باز • فرم ثبت',
+            procedure:'مشاور نقش قلدر را بازی می‌کند و یک عروسک یا شیء را به‌عنوان قربانی استفاده می‌کند. دانش‌آموز باید در ۳ موقعیت مختلف یکی از تکنیک‌های ۳D را اجرا کند. مشاور بازخورد فوری می‌دهد.',
+            criterion:'دانش‌آموز حداقل یک بار (از ۳ موقعیت) یکی از تکنیک‌های ۳D را به‌درستی و با اطمینان اجرا می‌کند (بدون خنده، بدون خجالت، با جمله واضح).',
+            duration:50
+        },
+        {
+            num:'۴',
+            goal:'دانش‌آموز تعهدنامه تماشاگر فعال را با حداقل ۲ اقدام عملی امضا می‌کند.',
+            equipment:'تعهدنامه A4 با ۳ جای خالی • خودکار',
+            procedure:'مشاور یک تعهدنامه چاپ‌شده می‌دهد با ۳ جای خالی:\n«من متعهد می‌شوم اگر شاهد قلدری بودم، (۱) ... (۲) ... (۳) ...»\n\nدانش‌آموز با راهنمایی مشاور، حداقل ۲ اقدام عملی (مثلاً «با قربانی صحبت کنم»، «به معلم خبر دهم») می‌نویسد و امضا می‌کند.',
+            criterion:'دانش‌آموز تعهدنامه را با حداقل ۲ اقدام عملی مشخص (قابل اجرا در مدرسه) پر و امضا می‌کند. هر اقدام باید «چه کاری، چه زمانی، چگونه» را مشخص کند.',
+            duration:30
+        }
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳). مداخلات قلدری.'],
+    refs_en:['Salmivalli, C. (2014). Participant roles in bullying. Theory Into Practice, 53(4), 286–292. https://doi.org/10.1080/00405841.2014.947222','Polanin, J. R., Espelage, D. L., & Pigott, T. D. (2012). A meta-analysis of bystander intervention. School Psychology Review, 41(1), 47–65. https://doi.org/10.1080/02796015.2012.12087375','Salmivalli, C., Kärnä, A., & Poskiparta, E. (2011). Counteracting bullying in Finland: The KiVa program. International Journal of Behavioral Development, 35(5), 405–411. https://doi.org/10.1177/0165025411407457']}
+};
+
+// ===== GROUP INTERVENTIONS (با توضیحات شفاف) =====
+const INTERVENTION_GROUP={
+    'G01':{title:'گروه‌درمانی حمایتی برای قربانیان',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'ایجاد فضای امن گروهی و تدوین ۵ قانون مشترک.',equipment:'۸ صندلی دایره‌ای • تخته سفید • ماژیک • برگه قوانین A4',procedure:'مشاور ابتدا یخ‌شکن انجام می‌دهد: هر عضو ۱ دقیقه خودش را معرفی می‌کند و یک چیز خوب درباره خودش می‌گوید. سپس ۵ قانون گروهی را با مشارکت همه تدوین می‌کند: (۱) رازداری (هر چه اینجا گفته می‌شود، در گروه می‌ماند)؛ (۲) احترام (بدون تمسخر)؛ (۳) بدون قضاوت؛ (۴) حضور منظم؛ (۵) حق سکوت (اگر کسی نخواست صحبت کند، مجبور نیست). سپس مفهوم قلدری را روی تخته توضیح می‌دهد و از اعضا می‌خواهد با امضای برگه قوانین، به آن پایبند باشند.',criterion:'همه اعضا حداقل یک بار صحبت می‌کنند و ۵ قانون را امضا می‌کنند.',duration:60},
+        {num:'۲',goal:'اشتراک تجربه‌های قلدری در محیط امن.',equipment:'۸ صندلی • چوب گفتگو (تنها دارنده حق صحبت) • تخته برای ثبت احساسات مشترک',procedure:'مشاور قوانین را مرور می‌کند. سپس چوب گفتگو را به یکی از اعضا می‌دهد و می‌گوید تنها کسی که چوب دارد حق صحبت دارد. هر عضو ۳ تا ۵ دقیقه تجربه قلدری خودش را تعریف می‌کند (بدون نام بردن قلدر). بعد از همه، مشاور احساسات مشترک را روی تخته جمع‌بندی می‌کند (مثلاً «همه ما ترسیدیم» یا «همه ما احساس تنهایی کردیم»).',criterion:'همه اعضا تجربه خود را تعریف می‌کنند و حداقل یک احساس مشترک شناسایی می‌شود.',duration:60},
+        {num:'۳',goal:'آموزش STOP گروهی و اجرای آن در ۲ موقعیت.',equipment:'کارت STOP بزرگ • ۲ سناریو • فضای باز',procedure:'مشاور ابتدا ۴ مرحله STOP را آموزش می‌دهد (S=ایست، T=نفس، O=نگاه، P=اقدام). سپس ۲ سناریو (مثلاً تمسخر در راهرو، هل دادن در صف) را اجرا می‌کند. رهبر گروه نقش قلدر را بازی می‌کند و هر عضو یک بار STOP را تمرین می‌کند. بعد از هر اجرا، بازخورد گروهی داده می‌شود.',criterion:'همه اعضا حداقل یک بار STOP را به‌درستی اجرا می‌کنند.',duration:60},
+        {num:'۴',goal:'ایجاد شبکه حمایت گروهی و تعهدنامه متقابل.',equipment:'برگه تبادل شماره • تعهدنامه گروهی A4',procedure:'مشاور از هر عضو می‌پرسد: «نام ۲ نفر از این گروه که می‌توانی در سختی به او زنگ بزنی کیست؟» سپس شماره‌ها بین اعضا تبادل می‌شود. سپس تعهدنامه گروهی تنظیم می‌شود: «ما متعهد می‌شویم در سختی به هم کمک کنیم و در قلدری سکوت نکنیم.» همه اعضا امضا می‌کنند.',criterion:'همه اعضا حداقل ۲ نفر + شماره تبادل‌شده + امضای تعهدنامه.',duration:60}
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳). مداخلات قلدری.'],
+    refs_en:['Olweus, D., & Limber, S. P. (2010). Bullying in school. American Journal of Orthopsychiatry, 80(1), 124–134.','Menesini, E., Nocentini, A., & Palladino, B. E. (2012). Empowering students against bullying. International Journal of Conflict and Violence, 6(2), 313–320.']},
+    'G02':{title:'گروه آموزش مهارت‌های اجتماعی برای قلدرها',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'شناخت گروهی پیامدهای قلدری.',equipment:'کلیپ ۵ دقیقه‌ای • جدول بزرگ ۴ ستونه روی تخته • خودکار رنگی',procedure:'مشاور کلیپ را نمایش می‌دهد. سپس جدول ۴ ستونه (قربانی، تماشاگر، خود قلدر، خانواده) روی تخته می‌کشد. هر عضو باید حداقل یک پیامد در ستون خودش بنویسد. سپس بحث گروهی درباره پیامدهای قانونی و اجتماعی.',criterion:'هر عضو حداقل یک پیامد در ستون خود می‌نویسد.',duration:60},
+        {num:'۲',goal:'تقویت همدلی گروهی.',equipment:'۳ کارت موقعیت • برگه «کفش دیگری» A4 • خودکار',procedure:'مشاور ۳ موقعیت (مسخره کردن نمره پایین، پنهان کردن وسایل، بیرون گذاشتن از بازی) را می‌خواند. هر عضو در برگه «کفش دیگری» می‌نویسد: «اگر من جای او بودم چه احساسی داشتم؟» سپس بحث گروهی درباره احساسات.',criterion:'همه اعضا احساس قربانی را در ۲ از ۳ موقعیت تشخیص می‌دهند.',duration:60},
+        {num:'۳',goal:'نوشتن جایگزین گروهی و تعهدنامه.',equipment:'۵ کارت رفتار قلدرانه • برگه جایگزین‌ها • تعهدنامه گروهی',procedure:'مشاور ۵ کارت رفتار قلدرانه را نمایش می‌دهد. هر عضو ۲ جایگزین برای هر رفتار می‌نویسد (در مجموع حداقل ۸ جایگزین). سپس تعهدنامه گروهی با ۳ هدف مشترک تنظیم و امضا می‌شود.',criterion:'حداقل ۸ جایگزین جمعی + تعهدنامه با ۳ هدف + امضا.',duration:60},
+        {num:'۴',goal:'گزارش موفقیت گروهی و تعیین هدف بعدی.',equipment:'برگه گزارش گروهی • خودکار',procedure:'هر عضو موفقیت هفته گذشته خودش را گزارش می‌دهد. سپس گروه بازخورد می‌دهد و هدف بعدی را تعیین می‌کند.',criterion:'همه اعضا حداقل یک موفقیت + یک هدف جدید.',duration:60}
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳).'],
+    refs_en:['Durlak, J. A., et al. (2011). SEL meta-analysis. Child Development, 82(1), 405–432.','Gaffney, H., et al. (2021). Campbell Systematic Reviews, 17(2), e1143.','Farrington, D. P., & Ttofi, M. M. (2009). School-based programs. Campbell Systematic Reviews, 5(1), 1–148.']},
+    'G03':{title:'گروه مهارت‌های اجتماعی برای منزوی‌ها',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'یخ‌شکن و تدوین قوانین گروهی.',equipment:'۶ صندلی دایره‌ای • تخته • برگه قوانین',procedure:'بازی آشنایی: هر نفر ۲ واقعیت + ۱ دروغ درباره خودش می‌گوید و بقیه باید دروغ را تشخیص دهند. سپس ۵ قانون گروهی تدوین و امضا می‌شود.',criterion:'همه اعضا مشارکت + ۵ قانون امضا.',duration:60},
+        {num:'۲',goal:'آموزش ۳ جمله شروع مکالمه و اجرای همه اعضا.',equipment:'۳ کارت جمله • ۲ صندلی برای ایفای نقش',procedure:'مشاور ۳ جمله شروع (درخواست کمک، تعریف از چیزی، درخواست پیوستن) را آموزش می‌دهد. هر عضو ۳ جمله را ۲ بار تمرین می‌کند.',criterion:'هر عضو ۳ جمله را با تماس چشمی بیان می‌کند.',duration:60},
+        {num:'۳',goal:'آموزش گوش دادن فعال.',equipment:'برگه نشانه‌های گوش دادن • ۲ صندلی',procedure:'مشاور ۳ نشانه گوش دادن فعال را معرفی می‌کند: (۱) تماس چشمی، (۲) تکان دادن سر، (۳) پرسیدن سؤال باز. سپس تمرین دو نفره.',criterion:'هر عضو حداقل ۲ بار گوش دادن فعال نشان می‌دهد.',duration:60},
+        {num:'۴',goal:'تعمیم به محیط واقعی.',equipment:'تقویم گروهی • برگه پیگیری',procedure:'مشاور قرار گروهی در زنگ تفریح (زمان و مکان مشخص) تعیین می‌کند. سپس برنامه پیگیری تنظیم می‌شود.',criterion:'قرار گروهی مشخص با زمان و مکان.',duration:60}
+    ],refs_fa:['چلپی، مسعود؛ امیرکافی، مهدی (۱۳۸۳).'],
+    refs_en:['Bierman, K. L., & Furman, W. (1984). Social skills training. Child Development, 55(1), 151–162.','Hymel, S., & Asher, S. R. (1977). Assessment of isolated children. SRCD.']},
+    'G04':{title:'کارگاه گروهی جرأت‌ورزی',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'شناخت ۳ سبک (انفعالی، جرأت‌ورزانه، پرخاشگرانه).',equipment:'۳ کارت رنگی • ۸ کارت جمله • تخته',procedure:'مشاور ۳ سبک را معرفی می‌کند. هر عضو ۸ جمله را دسته‌بندی می‌کند. سپس بحث گروهی.',criterion:'همه اعضا حداقل ۵ جمله صحیح.',duration:60},
+        {num:'۲',goal:'نوشتن ۳ جمله «من».',equipment:'فرمول روی تخته • برگه A4 • خودکار',procedure:'آموزش فرمول «من احساس [هیجان] می‌کنم وقتی [موقعیت] چون [دلیل]». هر عضو ۳ جمله برای ۳ موقعیت می‌نویسد.',criterion:'همه اعضا ۳ جمله کامل.',duration:60},
+        {num:'۳',goal:'ایفای نقش گروهی.',equipment:'۳ سناریو • فضای باز',procedure:'هر عضو ۲ بار در موقعیت‌های مختلف (رد درخواست، تذکر نوبت) اجرا می‌کند. بازخورد گروهی.',criterion:'همه اعضا ۲ بار اجرا.',duration:60},
+        {num:'۴',goal:'تعمیم و خودگزارشی.',equipment:'برگه خودگزارشی • خودکار',procedure:'هر عضو خودگزارشی هفته را می‌خواند. بحث گروهی درباره چالش‌ها. تعیین هدف بعدی.',criterion:'همه اعضا حداقل ۲ موقعیت واقعی.',duration:60}
+    ],refs_fa:['گلی، سعید؛ و همکاران (۱۴۰۰).'],
+    refs_en:['Avşar, F., & Alkaya, S. A. (2017). Assertiveness training. Journal of Pediatric Nursing, 36, 186–190.','Botvin, G. J., & Griffin, K. W. (2004). Life skills training. Journal of Primary Prevention, 25(2), 211–232.']},
+    'G05':{title:'گروه مقاومت در برابر فشار همسالان',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'شناخت فشار همسالان و تجربه شخصی هر عضو.',equipment:'۴ کارت سناریو • تخته',procedure:'معرفی ۴ سناریو (بالا رفتن از دیوار، تعارف سیگار، تقلب، تمسخر). هر عضو تجربه خودش را تعریف می‌کند. سپس بحث گروهی درباره دو راه مقاومت.',criterion:'همه اعضا تجربه + حداقل ۲ راه.',duration:60},
+        {num:'۲',goal:'آموزش ۳ تکنیک مقاومت و اجرای همه.',equipment:'۳ کارت تکنیک • فضای باز',procedure:'آموزش ۳ تکنیک (نه قاطعانه، بهانه، ترک موقعیت). هر عضو ۲ بار ایفای نقش می‌کند.',criterion:'همه اعضا ۲ بار اجرا.',duration:60},
+        {num:'۳',goal:'تصمیم‌گیری گروهی با برگه ۵ مرحله‌ای.',equipment:'برگه ۵ ستونه بزرگ • خودکار',procedure:'مشاور برگه ۵ ستونه را توضیح می‌دهد. گروه با هم یک موقعیت را تحلیل و برگه را پر می‌کند.',criterion:'تصمیم گروهی ثبت‌شده.',duration:60},
+        {num:'۴',goal:'نقش‌آفرینی گروهی — تیم قلدر/قربانی.',equipment:'فضای باز • فرم ثبت',procedure:'گروه به ۲ تیم (قلدر و قربانی) تقسیم می‌شود. هر عضو ۲ بار مقاومت می‌کند. بازخورد.',criterion:'همه اعضا ۲ بار مقاومت موفق.',duration:60}
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳).'],
+    refs_en:['Botvin, G. J., & Griffin, K. W. (2004). Life skills training. Journal of Primary Prevention, 25(2), 211–232.','Steinberg, L. (2008). Social neuroscience. Developmental Review, 28(1), 78–106.','Hansen, W. B., & Graham, J. W. (1991). Peer pressure resistance. Preventive Medicine, 20(3), 414–430.']},
+    'G06':{title:'باشگاه تعلق به مدرسه',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'شناسایی جنبه‌های مثبت و منفی مدرسه به‌صورت گروهی.',equipment:'تخته • استیکر رنگی',procedure:'دو ستون روی تخته می‌کشد. هر عضو استیکر می‌چسباند. سپس بحث گروهی.',criterion:'حداقل ۳ جنبه مثبت + ۲ جنبه منفی مشترک.',duration:60},
+        {num:'۲',goal:'انتخاب پروژه گروهی و تقسیم مسئولیت.',equipment:'فهرست پروژه‌ها • برگه تقسیم مسئولیت',procedure:'فهرست پروژه‌ها (دیوار نقاشی، باغچه، نمایش) ارائه می‌شود. گروه یکی را انتخاب می‌کند و مسئولیت‌ها را تقسیم می‌کند.',criterion:'مسئولیت هر عضو مشخص.',duration:60},
+        {num:'۳',goal:'اجرای پروژه گروهی.',equipment:'مواد پروژه • دوربین',procedure:'گروه پروژه را اجرا می‌کند. مشاور هماهنگ می‌کند و مستندسازی می‌کند.',criterion:'اجرای کامل پروژه.',duration:60},
+        {num:'۴',goal:'جشن و مرور.',equipment:'تنقلات سبک • دوربین',procedure:'جشن کوچک + مرور احساس + عکس گروهی.',criterion:'مرور + عکس.',duration:60}
+    ],refs_fa:['مکین، سعیده؛ کلانتر کوشه، سیدمحمد (۱۳۹۴).'],
+    refs_en:['Berry, J. W., et al. (2004). School belonging. Journal of Youth and Adolescence, 33(6), 487–500.','Learning Together. (2021). Social Science & Medicine, 277, 113916.']},
+    'G07':{title:'گروه کمک‌طلبی و سلامت روان',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'شناسایی موانع گروهی.',equipment:'تخته دو ستونه • خودکار',procedure:'دو ستون (درونی/بیرونی) رسم می‌شود. هر عضو موانع را می‌گوید. مشاور جمع‌بندی می‌کند.',criterion:'حداقل ۳ مانع درونی + ۲ بیرونی مشترک.',duration:60},
+        {num:'۲',goal:'آشنایی با منابع حمایتی مدرسه + دعوت از مشاور.',equipment:'نقشه مدرسه • دعوت مشاور/معلم',procedure:'نقشه مدرسه با مکان‌های حمایتی. سپس مشاور یا معلم مهمان برای معرفی خودش دعوت می‌شود.',criterion:'حداقل ۲ منبع شناسایی.',duration:60},
+        {num:'۳',goal:'تمرین ۳ جمله درخواست + ایفای نقش.',equipment:'۳ کارت جمله • فضای باز',procedure:'آموزش ۳ جمله درخواست کمک. هر عضو ۲ بار تمرین می‌کند.',criterion:'همه اعضا ۳ جمله را بیان می‌کنند.',duration:60},
+        {num:'۴',goal:'تجربه واقعی — هر عضو حداقل ۱ درخواست.',equipment:'معلمان هماهنگ • فرم ثبت',procedure:'هر عضو با یک معلم درخواست کمک واقعی انجام می‌دهد. مشاور ثبت می‌کند.',criterion:'همه اعضا حداقل ۱ درخواست واقعی.',duration:60}
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳).'],
+    refs_en:['Bjereld, Y., et al. (2017). Communication about bullying. Journal of Child and Family Studies, 26(3), 818–828.','Cheng, Y., & Lo, C. C. (2024). Help-seeking barriers. Children and Youth Services Review, 156, 107341.']},
+    'G08':{title:'برنامه گروهی تماشاگر فعال (KiVa)',time:'۶۰ دقیقه',sessions:[
+        {num:'۱',goal:'شناخت ۴ نقش تماشاگر.',equipment:'۴ کارت نقش • تخته',procedure:'معرفی ۴ نقش (حامی، مدافع، بی‌تفاوت، تقویت‌کننده). هر عضو نقش خودش + مثال. سپس بحث.',criterion:'همه اعضا توصیف.',duration:60},
+        {num:'۲',goal:'آموزش تکنیک ۳D.',equipment:'کارت ۳D • ۳ سناریو',procedure:'آموزش تکنیک ۳D (منحرف کردن، واگذاری، مستندسازی). ۳ سناریو. هر عضو ۲ از ۳ سناریو را اجرا می‌کند.',criterion:'همه اعضا ۲ از ۳.',duration:60},
+        {num:'۳',goal:'ایفای نقش پیشرفته با تیم قلدر.',equipment:'فضای باز • فرم ثبت',procedure:'گروه به ۲ تیم تقسیم می‌شود. هر عضو حداقل ۱ بار مداخله می‌کند. بازخورد.',criterion:'همه اعضا حداقل ۱ بار موفق.',duration:60},
+        {num:'۴',goal:'تعهدنامه گروهی + پوستر «تماشاگر فعال».',equipment:'تعهدنامه • مقوا و ماژیک برای پوستر',procedure:'نوشتن تعهدنامه گروهی. ساخت پوستر. نصب در کلاس.',criterion:'پوستر نصب شد.',duration:60}
+    ],refs_fa:['صمدیه، هادی؛ خامسان، احمد (۱۴۰۳).'],
+    refs_en:['Salmivalli, C. (2014). Participant roles. Theory Into Practice, 53(4), 286–292.','Salmivalli, C., et al. (2011). KiVa program. International Journal of Behavioral Development, 35(5), 405–411.','Polanin, J. R., et al. (2012). Bystander meta-analysis. School Psychology Review, 41(1), 47–65.']}
+};
+
+// ===== DATA LAYER =====
+function getRootDB(){const r=localStorage.getItem(ROOT_KEY);return r?JSON.parse(r):{schools:{},accounts:{}}}
+function saveRootDB(db){localStorage.setItem(ROOT_KEY,JSON.stringify(db))}
+function getSchoolKey(u){return SCHOOL_DB_PREFIX+u}
+function emptySchoolDB(){return{students:[],incidents:[],observations:[],screenings:[],cases:[],interventions:[],referrals:[],classAssignments:{},locations:[...DEFAULT_LOCATIONS],nextStudentId:1,nextIncidentId:1,nextCaseId:1,nextReferralId:1}}
+function getDB(){
+    if(!currentSession) return emptySchoolDB();
+    const r=localStorage.getItem(getSchoolKey(currentSession.schoolUsername));
+    if(r){const db=JSON.parse(r);
+        if(!db.locations) db.locations=[...DEFAULT_LOCATIONS];
+        if(!db.referrals) db.referrals=[];
+        if(!db.nextReferralId) db.nextReferralId=1;
+        if(!db.classAssignments) db.classAssignments={};
+        return db;
+    }
+    return emptySchoolDB();
+}
+function saveDB(db){if(!currentSession) return;localStorage.setItem(getSchoolKey(currentSession.schoolUsername),JSON.stringify(db))}
+function getStudentById(id){return getDB().students.find(s=>s.id===id)}
+function getStudentName(s){return s?`${s.firstName} ${s.lastName}`:'نامشخص'}
+function getStudentDisplay(s){return s?`${s.firstName} ${s.lastName} (کد ${s.id})`:'نامشخص'}
+function accKey(school,nid){return school+'::'+nid}
+function adminKey(u){return 'admin_'+u}
+
+// ===== T-SCORE & SCORING =====
+function rawToT(raw,key){const n=T_NORMS[key];return n?Math.round(50+10*((raw-n.mean)/n.sd)):50}
+function tLevel(t,key){const n=T_NORMS[key];if(!n) return 'mid';if(n.invert){if(t>=60)return 'low';if(t<=40)return 'high';return 'mid';}else{if(t>=60)return 'high';if(t<=40)return 'low';return 'mid';}}
+function computeScoresFromAnswers(answers){
+    const scores={};
+    Object.keys(QUESTIONNAIRES).forEach(k=>{
+        if(k.startsWith('_')) return;
+        const q=QUESTIONNAIRES[k];
+        let sum=0,count=0;
+        q.items.forEach((_,idx)=>{
+            const id=k+'_'+(idx+1);
+            const v=answers[id];
+            if(v){let val=parseInt(v);if(k==='bystander'&&QUESTIONNAIRES._reverse_bystander.includes(idx+1)) val=6-val;sum+=val;count++;}
+        });
+        if(count===q.items.length) scores[k]={raw:sum,t:rawToT(sum,k)};
+        else scores[k]=null;
+    });
+    return scores;
+}
+
+// ⚠️ پایان بخش ۲ — ادامه در بخش ۳
+// ===== AUTH =====
+window.showLogin=()=>{document.getElementById('loginFormView').style.display='block';document.getElementById('registerFormView').style.display='none'};
+window.showRegister=()=>{document.getElementById('loginFormView').style.display='none';document.getElementById('registerFormView').style.display='block'};
+
+window.doRegister=function(){
+    const sn=document.getElementById('regSchoolName').value.trim();
+    const u=document.getElementById('regUsername').value.trim();
+    const p=document.getElementById('regPassword').value;
+    const msg=document.getElementById('registerMsg');
+    if(!sn||!u||p.length<4){msg.style.color='#dc3545';msg.textContent='❌ همه فیلدها.';return;}
+    const root=getRootDB();
+    if(root.schools[u]){msg.style.color='#dc3545';msg.textContent='❌ تکراری.';return;}
+    root.schools[u]={password:p,schoolName:sn};
+    root.accounts[adminKey(u)]={role:'admin',username:u,password:p,schoolUsername:u,name:'مدیر '+sn};
+    saveRootDB(root);
+    localStorage.setItem(getSchoolKey(u),JSON.stringify(emptySchoolDB()));
+    msg.style.color='#1e7e34';msg.textContent='✅ ثبت شد...';
+    setTimeout(()=>{
+        currentSession={role:'admin',schoolUsername:u,username:u,name:'مدیر '+sn,schoolName:sn};
+        localStorage.setItem(SESSION_KEY,JSON.stringify(currentSession));
+        showApp();
+    },500);
+};
+
+window.doLogin=function(){
+    const role=document.getElementById('loginRole').value;
+    const u=document.getElementById('loginUsername').value.trim();
+    const p=document.getElementById('loginPassword').value;
+    const msg=document.getElementById('loginMsg');
+    if(!u||!p){msg.style.color='#dc3545';msg.textContent='❌ فیلدها.';return;}
+    const root=getRootDB();
+    if(role==='admin'){
+        const acc=root.accounts[adminKey(u)];
+        if(!acc||acc.password!==p){msg.style.color='#dc3545';msg.textContent='❌ اشتباه.';return;}
+        currentSession={role:'admin',schoolUsername:acc.schoolUsername,username:acc.username,name:acc.name,schoolName:root.schools[acc.schoolUsername]?.schoolName||'—'};
+    }else{
+        const matches=Object.values(root.accounts).filter(a=>a.role===role&&a.username===u&&a.password===p);
+        if(matches.length===0){msg.style.color='#dc3545';msg.textContent='❌ یافت نشد.';return;}
+        const acc=matches[0];
+        const schoolName=root.schools[acc.schoolUsername]?.schoolName||'—';
+        const base={schoolUsername:acc.schoolUsername,username:acc.username,name:acc.name,schoolName};
+        if(role==='teacher'){
+            currentSession={role:'teacher',...base};
+        }else if(role==='counselor'){
+            currentSession={role:'counselor',...base};
+        }else if(role==='parent'){
+            // ⚠️ اصلاح: همیشه فرزندان را از DB بر اساس کد ملی پدر بازخوانی کن
+            currentSession={role:'parent',...base,studentIds:[]};
+            const db=getDB();
+            const children=db.students.filter(s=>String(s.fatherNationalId)===String(acc.username));
+            const ids=children.map(s=>s.id);
+            currentSession.studentIds=ids;
+            currentParentChildId=ids[0]||null;
+        }
+    }
+    localStorage.setItem(SESSION_KEY,JSON.stringify(currentSession));
+    showApp();
+};
+
+window.doLogout=function(){
+    if(!confirm('خارج می‌شوید؟'))return;
+    currentSession=null;currentParentChildId=null;
+    localStorage.removeItem(SESSION_KEY);
+    document.getElementById('app').style.display='none';
+    document.getElementById('loginOverlay').classList.add('active');
+    document.getElementById('loginUsername').value='';
+    document.getElementById('loginPassword').value='';
+    document.getElementById('loginMsg').textContent='';
+};
+
+// ===== ACCOUNTS =====
+function createParentAccount(student){
+    const root=getRootDB();const school=currentSession.schoolUsername;
+    if(!student.fatherNationalId) return;
+    const key=accKey(school,student.fatherNationalId);
+    if(!root.accounts[key]){
+        root.accounts[key]={role:'parent',username:student.fatherNationalId,password:student.fatherNationalId,schoolUsername:school,name:student.fatherName||'والد',studentIds:[student.id]};
+    }else{
+        if(!root.accounts[key].studentIds) root.accounts[key].studentIds=[];
+        if(!root.accounts[key].studentIds.includes(student.id)) root.accounts[key].studentIds.push(student.id);
+        if(student.fatherName && root.accounts[key].name==='والد') root.accounts[key].name=student.fatherName;
+    }
+    saveRootDB(root);
+}
+function createStaffAccount(fn,ln,nid,role){
+    const root=getRootDB();const school=currentSession.schoolUsername;
+    const key=accKey(school,nid);
+    if(root.accounts[key]) return {error:'تکراری.'};
+    root.accounts[key]={role,username:nid,password:nid,schoolUsername:school,name:fn+' '+ln};
+    saveRootDB(root);
+    return {success:true};
+}
+
+// ===== SHOW APP =====
+window.showApp=function(){
+    try{
+        document.getElementById('loginOverlay').classList.remove('active');
+        document.getElementById('app').style.display='';
+        document.getElementById('schoolNameDisplay').textContent=currentSession.schoolName||'—';
+        const roleFa={admin:'مدیر',counselor:'مشاور',teacher:'معلم',parent:'والدین'};
+        document.getElementById('userBadge').innerHTML=`👤 ${roleFa[currentSession.role]}: <strong>${currentSession.name}</strong>`;
+        applyRoleView();
+        updateInterventionSelector();
+        // ⚠️ اصلاح: قبل از رندر، ریسک‌ها را با داده‌های تازه از DB به‌روز کن
+        updateAllStudentRisks();
+        renderAll();
+    }catch(e){console.error('showApp:',e);alert('خطا: '+e.message);}
+};
+
+function applyRoleView(){
+    const role=currentSession.role;
+    const resetBtn=document.getElementById('resetBtn');
+    if(resetBtn) resetBtn.style.display=role==='admin'?'':'none';
+    document.querySelectorAll('#tabsContainer button').forEach(btn=>{
+        const panel=btn.dataset.panel;
+        let visible;
+        if(panel==='dashboard') visible=true;
+        else{
+            const roles=(btn.dataset.role||'admin').split(',');
+            visible=roles.includes(role);
+        }
+        btn.style.display=visible?'':'none';
+    });
+    const credBtn=document.getElementById('credentialsBtn');
+    if(credBtn) credBtn.style.display=role==='admin'?'':'none';
+    const obsBtn=document.getElementById('viewObsBtn');
+    if(obsBtn) obsBtn.style.display=(role==='admin'||role==='counselor')?'':'none';
+    const locBtn=document.getElementById('manageLocationsBtn');
+    if(locBtn) locBtn.style.display=role==='admin'?'':'none';
+    if(role==='admin'){
+        document.getElementById('adminReferralCard').style.display='block';
+        document.getElementById('counselorActionCard').style.display='none';
+        document.getElementById('createCaseCard').style.display='none';
+        document.getElementById('casesReferralsSubtab').textContent='📨 ارجاعات ارسالی';
+    }else if(role==='counselor'){
+        document.getElementById('adminReferralCard').style.display='none';
+        document.getElementById('counselorActionCard').style.display='block';
+        document.getElementById('createCaseCard').style.display='block';
+        document.getElementById('casesReferralsSubtab').textContent='📨 ارجاعات دریافتی';
+    }
+    let firstVisible=null;
+    if(role==='teacher') firstVisible=document.querySelector('#tabsContainer button[data-panel="teacher-panel"]');
+    else if(role==='parent') firstVisible=document.querySelector('#tabsContainer button[data-panel="parent-panel"]');
+    else firstVisible=document.querySelector('#tabsContainer button[data-panel="dashboard"]');
+    if(firstVisible){
+        document.querySelectorAll('#tabsContainer button').forEach(b=>b.classList.remove('active'));
+        firstVisible.classList.add('active');
+        document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+        const p=document.getElementById('panel-'+firstVisible.dataset.panel);
+        if(p) p.classList.add('active');
+    }
+}
+
+window.switchCaseSubtab=function(name,btn){
+    document.querySelectorAll('.case-subtab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.case-subpanel').forEach(p=>p.classList.remove('active'));
+    const panel=document.getElementById('casesub-'+name);
+    if(panel) panel.classList.add('active');
+};
+
+// ===== CREDENTIALS =====
+function renderCredentials(){
+    const root=getRootDB();const school=currentSession.schoolUsername;
+    const accounts=Object.entries(root.accounts).filter(([k,a])=>a.schoolUsername===school);
+    const order={admin:1,counselor:2,teacher:3,parent:4};
+    accounts.sort((a,b)=>(order[a[1].role]||9)-(order[b[1].role]||9));
+    const c=document.getElementById('credentialsContent');
+    if(accounts.length===0){c.innerHTML='<p class="text-muted">خالی.</p>';return;}
+    let html='<table class="cred-table"><thead><tr><th>نقش</th><th>نام</th><th>کاربری</th><th>رمز</th><th></th></tr></thead><tbody>';
+    accounts.forEach(([k,a])=>{
+        const roleFa={admin:'مدیر',teacher:'معلم',counselor:'مشاور',parent:'والدین'}[a.role]||a.role;
+        html+=`<tr><td class="cred-role-${a.role}">${roleFa}</td><td>${a.name}</td><td><code>${a.username}</code></td><td><code>${a.password}</code></td>
+            <td><button class="copy-btn" onclick="copyText('${a.username}')">📋</button>
+            ${a.role!=='admin'?`<button class="btn btn-danger btn-sm" onclick="deleteCredential('${k.replace(/'/g,"\\'")}')">🗑️</button>`:''}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    c.innerHTML=html;
+}
+window.showCredentials=function(){
+    renderCredentials();
+    document.getElementById('credAddFeedback').textContent='';
+    document.getElementById('credRole').value='counselor';
+    document.getElementById('credName').value='';
+    document.getElementById('credNationalId').value='';
+    document.getElementById('credStudentSelectWrap').style.display='none';
+    const sel=document.getElementById('credStudentSelect');
+    const db=getDB();
+    sel.innerHTML='<option value="">—</option>';
+    db.students.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=getStudentDisplay(s);sel.appendChild(o);});
+    document.getElementById('credentialsModal').classList.add('active');
+};
+window.onCredRoleChange=function(){document.getElementById('credStudentSelectWrap').style.display=document.getElementById('credRole').value==='parent'?'block':'none';};
+window.addCredential=function(){
+    const role=document.getElementById('credRole').value;
+    const name=document.getElementById('credName').value.trim();
+    const nid=document.getElementById('credNationalId').value.trim();
+    const fb=document.getElementById('credAddFeedback');
+    if(!name){fb.style.color='#b02a37';fb.textContent='❌ نام.';return;}
+    if(!/^\d{10}$/.test(nid)){fb.style.color='#b02a37';fb.textContent='❌ کد ملی ۱۰ رقم.';return;}
+    const root=getRootDB();const school=currentSession.schoolUsername;
+    const key=accKey(school,nid);
+    if(root.accounts[key]){fb.style.color='#b02a37';fb.textContent='❌ تکراری.';return;}
+    const acc={role,username:nid,password:nid,schoolUsername:school,name};
+    if(role==='parent'){
+        const sid=parseInt(document.getElementById('credStudentSelect').value);
+        if(!sid){fb.style.color='#b02a37';fb.textContent='❌ دانش‌آموز.';return;}
+        acc.studentIds=[sid];
+        const db=getDB();
+        const st=db.students.find(s=>s.id===sid);
+        if(st){if(!st.fatherNationalId) st.fatherNationalId=nid;if(!st.fatherName) st.fatherName=name;saveDB(db);}
+    }
+    root.accounts[key]=acc;saveRootDB(root);
+    fb.style.color='#1e7e34';fb.textContent=`✅ ${name} اضافه شد.`;
+    document.getElementById('credName').value='';
+    document.getElementById('credNationalId').value='';
+    renderCredentials();
+};
+window.deleteCredential=function(key){
+    if(!confirm('حذف شود؟'))return;
+    const root=getRootDB();delete root.accounts[key];saveRootDB(root);
+    renderCredentials();
+};
+window.copyText=function(t){navigator.clipboard.writeText(t).then(()=>alert('✅ '+t)).catch(()=>alert('کپی نشد'))};
+window.closeModal=function(id){document.getElementById(id).classList.remove('active')};
+
+// ===== STAFF =====
+function renderStaffList(){
+    const root=getRootDB();const school=currentSession.schoolUsername;
+    const staff=Object.values(root.accounts).filter(a=>a.schoolUsername===school&&(a.role==='counselor'||a.role==='teacher'));
+    const c=document.getElementById('staffList');
+    if(!c) return;
+    if(staff.length===0){c.innerHTML='<div class="text-muted">خالی.</div>';return;}
+    let html='<table style="font-size:.8rem;"><thead><tr><th>نقش</th><th>نام</th><th>کد ملی</th><th></th></tr></thead><tbody>';
+    staff.forEach(a=>{
+        const roleFa=a.role==='counselor'?'مشاور':'معلم';
+        html+=`<tr><td class="cred-role-${a.role}">${roleFa}</td><td>${a.name}</td><td><code>${a.username}</code></td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteStaff('${a.username}')">🗑️</button></td></tr>`;
+    });
+    c.innerHTML=html+'</tbody></table>';
+}
+window.deleteStaff=function(nid){
+    if(!confirm('حذف شود؟'))return;
+    const root=getRootDB();delete root.accounts[accKey(currentSession.schoolUsername,nid)];saveRootDB(root);
+    renderStaffList();
+};
+
+// ===== INTERVENTION SELECTOR =====
+function updateInterventionSelector(){
+    const sel=document.getElementById('interventionModuleSelect');
+    if(!sel) return;
+    const source=currentInterventionMode==='group'?INTERVENTION_GROUP:INTERVENTION_DETAILS;
+    sel.innerHTML='';
+    Object.keys(source).forEach(k=>{
+        const o=document.createElement('option');
+        o.value=k;o.textContent=k+' – '+source[k].title;
+        sel.appendChild(o);
+    });
+}
+window.setInterventionMode=function(mode){
+    currentInterventionMode=mode;
+    document.getElementById('modeIndividualBtn').classList.toggle('active',mode==='individual');
+    document.getElementById('modeGroupBtn').classList.toggle('active',mode==='group');
+    document.getElementById('individualStudentContainer').style.display=mode==='individual'?'block':'none';
+    document.getElementById('groupStudentsContainer').style.display=mode==='group'?'block':'none';
+    updateInterventionSelector();
+    renderInterventionDetails();
+};
+
+// ===== EXCEL =====
+window.downloadExcelTemplate=function(){
+    const headers=['نام','نام خانوادگی','نوع مدرسه','مقطع','پایه','کلاس','نام پدر','کدملی'];
+    const sample=['علی','رضایی','دولتی','متوسطه اول','1','الف','حسین رضایی','0987654321'];
+    if(typeof XLSX==='undefined'){
+        const csv='\ufeff'+headers.join(',')+'\n'+sample.join(',');
+        const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='template.csv';a.click();return;
+    }
+    const ws=XLSX.utils.aoa_to_sheet([headers,sample]);
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Students');XLSX.writeFile(wb,'template.xlsx');
+};
+
+window.handleExcelUpload=function(event){
+    const file=event.target.files[0];if(!file) return;
+    const fb=document.getElementById('excelImportFeedback');
+    fb.style.color='#5a6f88';fb.textContent='⏳...';
+    const ext=file.name.split('.').pop().toLowerCase();
+    if(ext==='csv'&&typeof XLSX==='undefined'){
+        const r=new FileReader();
+        r.onload=e=>{const rows=e.target.result.replace(/^\ufeff/,'').split(/\r?\n/).filter(l=>l.trim()).map(l=>l.split(',').map(c=>c.trim().replace(/^"|"$/g,'')));processExcelRows(rows);};
+        r.readAsText(file,'utf-8');return;
+    }
+    if(typeof XLSX==='undefined'){fb.style.color='#b02a37';fb.textContent='❌ Excel بارگذاری نشد.';return;}
+    const r=new FileReader();
+    r.onload=e=>{
+        try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});processExcelRows(rows);}
+        catch(err){fb.style.color='#b02a37';fb.textContent='❌ '+err.message;}
+    };
+    r.readAsArrayBuffer(file);event.target.value='';
+};
+
+function processExcelRows(rows){
+    const fb=document.getElementById('excelImportFeedback');
+    if(!rows||rows.length<2){fb.style.color='#b02a37';fb.textContent='❌ خالی.';return;}
+    const headers=rows[0].map(h=>String(h||'').trim());
+    const aliases={firstName:['نام'],lastName:['نام خانوادگی'],schoolType:['نوع مدرسه'],gradeLevel:['مقطع'],grade:['پایه'],class:['کلاس'],fatherName:['نام پدر'],fatherNationalId:['کدملی','کد ملی']};
+    const ci={};
+    headers.forEach((h,i)=>{const n=h.toLowerCase();for(const f in aliases){if(ci[f]!==undefined) continue;if(aliases[f].some(a=>n===a.toLowerCase()||n.includes(a.toLowerCase()))) ci[f]=i;}});
+    if(ci.firstName===undefined||ci.lastName===undefined||ci.fatherNationalId===undefined){fb.style.color='#b02a37';fb.textContent='❌ نام، نام‌خانوادگی، کدملی الزامی.';return;}
+    const db=getDB();let added=0,skipped=0;
+    for(let i=1;i<rows.length;i++){
+        const row=rows[i];if(!row||!row.length) continue;
+        const g=f=>f!==undefined&&row[ci[f]]!==undefined?String(row[ci[f]]).trim():'';
+        const fn=g('firstName'),ln=g('lastName'),fid=g('fatherNationalId');
+        if(!fn&&!ln) continue;
+        if(!fn||!ln||!fid||!/^\d{10}$/.test(fid)){skipped++;continue;}
+        if(db.students.some(s=>s.fatherNationalId===fid&&s.firstName===fn&&s.lastName===ln)){skipped++;continue;}
+        const s={id:db.nextStudentId++,firstName:fn,lastName:ln,schoolType:g('schoolType')||'دولتی',gradeLevel:g('gradeLevel')||'متوسطه اول',grade:g('grade')||'1',class:g('class')||'نامشخص',fatherName:g('fatherName'),fatherNationalId:fid,riskLevel:'green',riskScore:0,victimizationRisk:0,perpetrationRisk:0,bystanderRisk:0,supportNeedRisk:0,activeModule:'پیشگیری'};
+        db.students.push(s);createParentAccount(s);added++;
+    }
+    saveDB(db);renderAll();
+    if(added>0){fb.style.color='#1e7e34';fb.textContent=`✅ ${added} افزوده شد.${skipped?' ('+skipped+' رد)':''}`;}
+    else{fb.style.color='#c98b1a';fb.textContent=`⚠️ ${skipped} رد.`;}
+}
+
+// ===== RISK ENGINE (با اطمینان از شامل بودن حوادث تأییدشده) =====
+function getLatestScreening(sid){
+    const db=getDB();const list=db.screenings.filter(s=>s.studentId===sid);
+    return list.length?list.reduce((a,b)=>a.timestamp>b.timestamp?a:b):null;
+}
+function calculateRisks(sid){
+    const db=getDB();const st=db.students.find(s=>s.id===sid);
+    if(!st) return{victimization:0,perpetration:0,bystander:0,supportNeed:0,overall:0,level:'green'};
+    // فقط حوادث تأییدشده یا حل‌شده
+    const asV=db.incidents.filter(i=>i.victimId===sid && (i.status==='confirmed'||i.status==='resolved'));
+    const asP=db.incidents.filter(i=>i.perpetratorId===sid && (i.status==='confirmed'||i.status==='resolved'));
+    const scr=getLatestScreening(sid);
+    // تابع کمکی امن برای گرفتن نمره T (اگر آزمون انجام نشده، 0 برمی‌گرداند)
+    const getT=(key)=>{
+        if(!scr||!scr.scores||!scr.scores[key]) return null;
+        const obj=scr.scores[key];
+        if(typeof obj.t!=='number') return null;
+        return obj.t;
+    };
+    let v=0;
+    if(asV.length>0){const avg=asV.reduce((s,i)=>s+(i.severity||1),0)/asV.length;v=Math.min(100,avg*8+Math.min(10,asV.length*2)*4);}
+    const vT=getT('victim');
+    if(vT!==null) v=Math.min(100,v+Math.max(0,vT-50)*1.5);
+    let p=0;
+    if(asP.length>0){const avg=asP.reduce((s,i)=>s+(i.severity||1),0)/asP.length;p=Math.min(100,avg*8+Math.min(10,asP.length*2)*4);}
+    const pT=getT('bully');
+    if(pT!==null) p=Math.min(100,p+Math.max(0,pT-50)*1.5);
+    let by=0;
+    const byT=getT('bystander');
+    if(byT!==null) by=Math.max(0,(50-byT)*1.5);
+    let sup=0;
+    if(scr&&scr.scores){
+        const isoV=getT('isolation'); const peerV=getT('peer'); const helpV=getT('help');
+        const iso = isoV!==null ? Math.max(0,isoV-50) : 0;
+        const peer = peerV!==null ? Math.max(0,peerV-50) : 0;
+        const help = helpV!==null ? Math.max(0,helpV-50) : 0;
+        sup=(v*0.4+iso*0.25+peer*0.2+help*0.15)*1.5;
+    }
+    sup=Math.min(100,sup+v*0.2+p*0.1);
+    const overall=Math.max(v,p,sup,by);
+    let level='green';
+    if(overall>=70) level='red';else if(overall>=45) level='orange';else if(overall>=20) level='yellow';
+    return{victimization:Math.round(v),perpetration:Math.round(p),bystander:Math.round(by),supportNeed:Math.round(sup),overall:Math.round(overall),level};
+}
+function updateAllStudentRisks(){
+    const db=getDB();
+    db.students.forEach(s=>{
+        const r=calculateRisks(s.id);
+        s.victimizationRisk=r.victimization;s.perpetrationRisk=r.perpetration;
+        s.bystanderRisk=r.bystander;s.supportNeedRisk=r.supportNeed;
+        s.riskLevel=r.level;s.riskScore=r.overall;
+    });
+    saveDB(db);return db;
+}
+function calculateSchoolRisk(){
+    const db=getDB();const st=db.students;if(!st.length) return{level:'green'};
+    const avg=st.reduce((s,x)=>s+calculateRisks(x.id).overall,0)/st.length;
+    let level='green';
+    if(avg>=70) level='red';else if(avg>=45) level='orange';else if(avg>=20) level='yellow';
+    return{level};
+}
+function checkFollowUps(){
+    const db=getDB();const now=Date.now();
+    db.cases.forEach(c=>{
+        if(c.status!=='active') return;
+        const last=c.actions&&c.actions.length?c.actions[c.actions.length-1].timestamp:c.createdAt;
+        c.followUpNeeded=(now-last)/86400000>7;
+    });
+    saveDB(db);
+}
+
+// ===== RENDER STUDENTS TABLE =====
+function renderStudentsTable(){
+    const db=getDB();const tb=document.getElementById('studentsTableBody');
+    if(!tb) return;tb.innerHTML='';
+    db.students.forEach(s=>{
+        const assigns=db.classAssignments[s.class]||[];
+        const root=getRootDB();
+        const chips=assigns.map(nid=>{const acc=Object.values(root.accounts).find(a=>a.schoolUsername===currentSession.schoolUsername&&a.username===nid);return `<span class="assignment-chip">${acc?acc.name:nid}</span>`;}).join('')||'—';
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td><strong>${s.id}</strong></td><td>${s.firstName}</td><td>${s.lastName}</td>
+            <td>${s.gradeLevel||'—'}</td><td>${s.grade||'—'}</td><td>${s.class||'—'}</td>
+            <td>${s.fatherName||'—'}</td><td><span class="badge ${s.riskLevel}">${LEVEL_FA[s.riskLevel]}</span></td>
+            <td>${chips}</td>
+            <td><button class="btn btn-outline btn-sm" onclick="openAssignTeachers('${s.class||'نامشخص'}')">👨‍🏫</button>
+                <button class="btn btn-outline btn-sm" onclick="deleteStudent(${s.id})">🗑️</button></td>`;
+        tb.appendChild(tr);
+    });
+}
+
+window.openAssignTeachers=function(className){
+    if(!className||className==='—') return alert('کلاس نامشخص.');
+    currentAssignClass=className;
+    document.getElementById('assignClassTitle').textContent=`«${className}»`;
+    const root=getRootDB();const school=currentSession.schoolUsername;
+    const teachers=Object.values(root.accounts).filter(a=>a.schoolUsername===school&&a.role==='teacher');
+    const db=getDB();
+    const current=(db.classAssignments[className]||[]);
+    const c=document.getElementById('assignTeacherList');
+    if(teachers.length===0){c.innerHTML='<p class="text-muted">هیچ معلمی نیست.</p>';}
+    else{
+        let html='';
+        teachers.forEach(t=>{const checked=current.includes(t.username)?'checked':'';html+=`<label class="assign-modal-teacher"><input type="checkbox" value="${t.username}" ${checked}> <span>${t.name} (${t.username})</span></label>`;});
+        c.innerHTML=html;
+    }
+    document.getElementById('assignTeachersModal').classList.add('active');
+};
+window.saveClassAssignments=function(){
+    const db=getDB();
+    const checks=[...document.querySelectorAll('#assignTeacherList input[type="checkbox"]:checked')].map(cb=>cb.value);
+    if(!db.classAssignments) db.classAssignments={};
+    db.classAssignments[currentAssignClass]=checks;
+    saveDB(db);
+    closeModal('assignTeachersModal');
+    renderAll();
+    alert(`✅ کلاس «${currentAssignClass}» به‌روزرسانی شد.`);
+};
+
+// ===== OBSERVATIONS =====
+window.openObservationsModal=function(){
+    const db=getDB();
+    const sel=document.getElementById('obsFilterStudent');
+    sel.innerHTML='<option value="">همه</option>';
+    db.students.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=getStudentName(s);sel.appendChild(o);});
+    renderObservationsList();
+    document.getElementById('observationsModal').classList.add('active');
+};
+window.renderObservationsList=function(){
+    const db=getDB();
+    const srcFilter=document.getElementById('obsFilterSource').value;
+    const studFilter=document.getElementById('obsFilterStudent').value;
+    let obs=db.observations.slice().sort((a,b)=>b.timestamp-a.timestamp);
+    if(srcFilter) obs=obs.filter(o=>o.source===srcFilter);
+    if(studFilter) obs=obs.filter(o=>o.studentId===parseInt(studFilter));
+    const c=document.getElementById('observationsList');
+    if(obs.length===0){c.innerHTML='<p class="text-muted" style="text-align:center;padding:20px;">مشاهده‌ای نیست.</p>';return;}
+    let html='';
+    obs.forEach(o=>{
+        const st=getStudentById(o.studentId);
+        const srcFa=o.source==='teacher'?'👨‍🏫 معلم':o.source==='parent'?'👪 والدین':o.source;
+        html+=`<div class="report-student-card" style="border-right-color:${o.source==='teacher'?'#1b4a7a':'#c98b1a'}">
+            <div class="report-student-header">
+                <span class="report-student-name">👤 ${st?getStudentDisplay(st):'—'}</span>
+                <span class="badge ${o.source==='teacher'?'blue':'orange'}">${srcFa}</span>
+            </div>
+            <div style="font-size:.85rem;background:#f8fafe;padding:8px;border-radius:8px;margin:6px 0;"><strong>${o.type}:</strong> ${o.description}</div>
+            <div style="font-size:.72rem;color:#7a8fa8;">🕒 ${new Date(o.timestamp).toLocaleString('fa-IR')} | ${o.user||'—'}</div>
+        </div>`;
+    });
+    c.innerHTML=html;
+};
+
+// ===== SCREENING =====
+const LIKERT_LABELS=['کاملاً مخالفم','مخالفم','نظری ندارم','موافقم','کاملاً موافقم'];
+
+function renderTestSelector(){
+    const c=document.getElementById('screeningTestSelector');
+    const allKeys=Object.keys(QUESTIONNAIRES).filter(k=>!k.startsWith('_'));
+    let html=`<div class="test-selector-row">
+        <strong>آزمون‌ها:</strong>
+        <div class="flex">
+            <button class="btn btn-sm" onclick="selectAllTests(true)">✓ همه</button>
+            <button class="btn btn-outline btn-sm" onclick="selectAllTests(false)">✗ هیچ‌کدام</button>
+        </div>
+    </div>
+    <div class="test-checkbox-wrap">`;
+    allKeys.forEach(k=>{html+=`<label class="test-checkbox-label"><input type="checkbox" class="test-checkbox" value="${k}" checked> ${QUESTIONNAIRES[k].title}</label>`;});
+    html+='</div><button class="btn mt-16" onclick="startSelectedTests()">▶️ شروع</button>';
+    c.innerHTML=html;c.style.display='block';
+}
+window.selectAllTests=function(check){document.querySelectorAll('.test-checkbox').forEach(cb=>cb.checked=check);};
+window.startSelectedTests=function(){
+    const checked=[...document.querySelectorAll('.test-checkbox:checked')].map(cb=>cb.value);
+    if(checked.length===0){alert('حداقل یک آزمون.');return;}
+    currentScreeningSelectedTests=checked;
+    renderScreeningQuestionnaires();
+    document.getElementById('screeningTestSelector').style.display='none';
+};
+
+function renderScreeningQuestionnaires(){
+    currentScreeningAnswers={};
+    const c=document.getElementById('screeningQuestionnaires');
+    let html='';
+    currentScreeningSelectedTests.forEach(k=>{
+        const q=QUESTIONNAIRES[k];
+        html+=`<div class="questionnaire-section" id="sec_${k}">
+            <div class="questionnaire-header">
+                <div><div class="questionnaire-title">${q.title}</div><div class="questionnaire-subtitle">${q.source}</div></div>
+                <span class="score-badge unknown" id="tbadge_${k}">T: —</span>
+            </div>`;
+        q.items.forEach((item,idx)=>{
+            const itemId=k+'_'+(idx+1);
+            html+=`<div class="likert-row" id="row_${itemId}"><div class="likert-question">${idx+1}. ${item}</div><div class="likert-options">`;
+            LIKERT_LABELS.forEach((label,li)=>{html+=`<label><input type="radio" name="${itemId}" value="${li+1}" onchange="onLikertChange('${itemId}',${li+1})"> ${label}</label>`;});
+            html+='</div></div>';
+        });
+        html+='</div>';
+    });
+    html+=`<div class="flex mt-16">
+        <button class="btn" id="saveScreeningBtn">💾 ذخیره</button>
+        <button class="btn btn-outline" id="cancelScreeningBtn">انصراف</button>
+    </div><div id="screeningFeedback" class="mt-8 text-muted"></div>`;
+    c.innerHTML=html;c.style.display='block';
+    document.getElementById('saveScreeningBtn').addEventListener('click',window.saveScreening);
+    document.getElementById('cancelScreeningBtn').addEventListener('click',()=>{c.style.display='none';currentScreeningStudentId=null;currentScreeningAnswers={};});
+}
+
+window.onLikertChange=function(itemId,val){
+    currentScreeningAnswers[itemId]=val;
+    document.querySelectorAll(`input[name="${itemId}"]`).forEach(r=>{const l=r.closest('label');if(l) l.classList.toggle('selected',r.checked);});
+    const row=document.getElementById('row_'+itemId);
+    if(row) row.classList.remove('unanswered');
+    currentScreeningSelectedTests.forEach(k=>{
+        const q=QUESTIONNAIRES[k];
+        const items={};
+        q.items.forEach((_,idx)=>{const id=k+'_'+(idx+1);if(currentScreeningAnswers[id]) items[id]=currentScreeningAnswers[id];});
+        if(Object.keys(items).length===q.items.length){
+            const scores=computeScoresFromAnswers(currentScreeningAnswers);
+            if(scores[k]){
+                const badge=document.getElementById('tbadge_'+k);
+                if(badge){badge.className='score-badge '+tLevel(scores[k].t,k);badge.textContent='T: '+scores[k].t;}
+            }
+        }
+    });
+};
+
+window.saveScreening=function(){
+    if(!currentScreeningStudentId){alert('دانش‌آموز انتخاب نشده.');return;}
+    const unanswered=[];
+    currentScreeningSelectedTests.forEach(k=>{
+        const q=QUESTIONNAIRES[k];
+        q.items.forEach((_,idx)=>{const itemId=k+'_'+(idx+1);if(!currentScreeningAnswers[itemId]) unanswered.push(itemId);});
+    });
+    if(unanswered.length>0){
+        unanswered.forEach(id=>{const row=document.getElementById('row_'+id);if(row) row.classList.add('unanswered');});
+        const first=document.getElementById('row_'+unanswered[0]);
+        if(first){first.scrollIntoView({behavior:'smooth',block:'center'});}
+        document.getElementById('screeningFeedback').style.color='#b02a37';
+        document.getElementById('screeningFeedback').textContent=`❌ ${unanswered.length} گویه تکمیل نشده.`;
+        return;
+    }
+    const scores=computeScoresFromAnswers(currentScreeningAnswers);
+    const db=getDB();
+    db.screenings.push({studentId:currentScreeningStudentId,tests:currentScreeningSelectedTests,answers:JSON.parse(JSON.stringify(currentScreeningAnswers)),scores,timestamp:Date.now()});
+    saveDB(db);
+    document.getElementById('screeningFeedback').style.color='#1e7e34';
+    document.getElementById('screeningFeedback').textContent='✅ ذخیره شد.';
+    document.getElementById('screeningQuestionnaires').style.display='none';
+    currentScreeningStudentId=null;currentScreeningAnswers={};currentScreeningSelectedTests=[];
+    renderAll();
+};
+
+function renderScreeningReferences(){
+    const c=document.getElementById('screeningRefContent');
+    if(!c) return;
+    let html='<div class="references-box"><h4>📚 منابع</h4>';
+    SCREENING_REFERENCES.fa.forEach(r=>{html+=`<div class="ref-fa">🇮🇷 ${r}</div>`;});
+    SCREENING_REFERENCES.en.forEach(r=>{html+=`<div class="ref-en">🌍 ${r}</div>`;});
+    html+='</div>';
+    c.innerHTML=html;
+}
+window.toggleScreeningReferences=function(){
+    const b=document.getElementById('screeningRefBody');
+    const a=document.getElementById('screeningRefArrow');
+    b.classList.toggle('open');a.textContent=b.classList.contains('open')?'▲':'▼';
+};
+
+function renderScreeningHistory(){
+    const db=getDB();
+    const tb=document.getElementById('screeningResultsBody');
+    if(!tb) return;
+    tb.innerHTML='';
+    const byStudent={};
+    db.screenings.forEach(s=>{
+        if(!byStudent[s.studentId]) byStudent[s.studentId]=[];
+        byStudent[s.studentId].push(s);
+    });
+    Object.keys(byStudent).forEach(sid=>{byStudent[sid].sort((a,b)=>a.timestamp-b.timestamp);});
+    const all=[];
+    Object.keys(byStudent).forEach(sid=>{
+        byStudent[sid].forEach((s,idx)=>{all.push({...s,round:'T'+(idx+1),studentId:parseInt(sid)});});
+    });
+    all.sort((a,b)=>{if(a.studentId!==b.studentId) return a.studentId-b.studentId;return a.timestamp-b.timestamp;});
+    all.forEach(s=>{
+        const st=getStudentById(s.studentId);
+        const tr=document.createElement('tr');
+        const scores=s.scores||{};
+        const fmt=k=>scores[k]?scores[k].t:'—';
+        tr.innerHTML=`<td>${st?getStudentName(st):'—'}</td>
+            <td><span class="t-label">${s.round}</span></td>
+            <td>${fmt('victim')}</td><td>${fmt('bully')}</td><td>${fmt('isolation')}</td>
+            <td>${fmt('assert')}</td><td>${fmt('peer')}</td><td>${fmt('belong')}</td>
+            <td>${fmt('help')}</td><td>${fmt('bystander')}</td>
+            <td>${new Date(s.timestamp).toLocaleDateString('fa-IR')}</td>
+            <td><button class="btn btn-outline btn-sm" onclick="openChartModalForScreening(${s.studentId},${s.timestamp})">📊</button></td>`;
+        tb.appendChild(tr);
+    });
+}
+
+// ===== COMPARISON CHART (برای یک دانش‌آموز در چند دوره) =====
+function buildComparativeChart(screenings){
+    if(!screenings||screenings.length===0) return '<p class="text-muted">غربالگری‌ای نیست.</p>';
+    if(screenings.length===1){
+        return '<div class="help-text mb-8">فقط یک غربالگری موجود است. برای مقایسه، حداقل دو غربالگری لازم است.</div>'+buildChartHtml(screenings[0].scores||{});
+    }
+    const colors=['#1b4a7a','#c98b1a','#1e7e34','#6f42c1','#b02a37','#0dcaf0'];
+    let html='<div class="chart-container">';
+    html+='<h4 style="margin-bottom:12px;color:#0b2a4a;font-size:.9rem;">📊 مقایسه مراحل غربالگری (نمره T)</h4>';
+    html+='<div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font-size:.75rem;">';
+    screenings.forEach((s,idx)=>{
+        html+=`<span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:${colors[idx%colors.length]};border-radius:3px;"></span><strong>T${idx+1}</strong> (${new Date(s.timestamp).toLocaleDateString('fa-IR')})</span>`;
+    });
+    html+='</div>';
+    Object.keys(T_NORMS).forEach(k=>{
+        const n=T_NORMS[k];
+        const values=screenings.map(s=>(s.scores&&s.scores[k])?s.scores[k].t:null);
+        if(values.every(v=>v===null)) return;
+        html+='<div style="margin:10px 0;padding:10px 12px;background:#fff;border:1px solid #d0dae8;border-radius:10px;">';
+        html+=`<div style="font-weight:700;color:#0b2a4a;font-size:.85rem;margin-bottom:8px;">${n.label}</div>`;
+        html+='<div style="display:flex;gap:8px;align-items:flex-end;height:100px;padding:0 6px;border-bottom:1px solid #e9eff6;">';
+        values.forEach((v,idx)=>{
+            if(v===null){
+                html+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div style="font-size:.7rem;color:#7a8fa8;">—</div>
+                    <div style="width:100%;height:4px;background:#e2e6ea;border-radius:3px;"></div>
+                    <div style="font-size:.7rem;font-weight:700;color:${colors[idx%colors.length]};">T${idx+1}</div>
+                </div>`;
+            }else{
+                const h=Math.max(6,Math.min(85,v));
+                html+=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+                    <div style="font-size:.72rem;font-weight:700;color:#0b2a4a;">${v}</div>
+                    <div style="width:100%;height:${h}%;background:${colors[idx%colors.length]};border-radius:6px 6px 0 0;transition:height .3s;"></div>
+                    <div style="font-size:.7rem;font-weight:700;color:${colors[idx%colors.length]};">T${idx+1}</div>
+                </div>`;
+            }
+        });
+        html+='</div></div>';
+    });
+    html+='</div>';
+    return html;
+}
+
+// ===== COMPARISON CHART FOR ALL =====
+function buildComparativeChartAll(){
+    const db=getDB();
+    const byStudent={};
+    db.screenings.forEach(s=>{
+        if(!byStudent[s.studentId]) byStudent[s.studentId]=[];
+        byStudent[s.studentId].push(s);
+    });
+    Object.keys(byStudent).forEach(sid=>{byStudent[sid].sort((a,b)=>a.timestamp-b.timestamp);});
+    const studentsWithScr=Object.keys(byStudent);
+    if(studentsWithScr.length===0) return '<p class="text-muted">هیچ غربالگری‌ای نیست.</p>';
+    let html='';
+    studentsWithScr.forEach(sid=>{
+        const st=getStudentById(parseInt(sid));
+        const scrs=byStudent[sid];
+        html+=`<div class="report-student-card"><div class="report-student-header"><span class="report-student-name">👤 ${st?getStudentName(st):'کد '+sid}</span><span class="badge blue">${scrs.length} دوره</span></div>`;
+        html+=buildComparativeChart(scrs);
+        html+='</div>';
+    });
+    return html;
+}
+
+// ===== CHART MODAL =====
+window.openChartModalForScreening=function(studentId,timestamp){
+    const db=getDB();
+    const screening=db.screenings.find(s=>s.studentId===studentId&&s.timestamp===timestamp);
+    if(!screening) return;
+    const st=getStudentById(studentId);
+    let html=`<h3>${st?getStudentName(st):'—'} – ${new Date(timestamp).toLocaleDateString('fa-IR')}</h3>`;
+    html+=buildChartHtml(screening.scores||{});
+    document.getElementById('chartModalContent').innerHTML=html;
+    document.getElementById('chartModal').classList.add('active');
+};
+window.openChartModalForAll=function(){
+    const html=buildComparativeChartAll();
+    document.getElementById('chartModalContent').innerHTML=html;
+    document.getElementById('chartModal').classList.add('active');
+};
+window.openChartModalForSelected=function(){
+    const sel=document.getElementById('outcomeStudentSelect');
+    const sid=parseInt(sel.value);
+    if(!sid){alert('انتخاب کنید.');return;}
+    const db=getDB();
+    const scrs=db.screenings.filter(s=>s.studentId===sid).sort((a,b)=>a.timestamp-b.timestamp);
+    if(!scrs.length){alert('غربالگری نیست.');return;}
+    const st=getStudentById(sid);
+    let html=`<h3>${getStudentName(st)} – ${scrs.length} دوره غربالگری</h3>`;
+    html+=buildComparativeChart(scrs);
+    document.getElementById('chartModalContent').innerHTML=html;
+    document.getElementById('chartModal').classList.add('active');
+};
+function buildChartHtml(scores){
+    let html='<div class="chart-container">';
+    Object.keys(T_NORMS).forEach(k=>{
+        if(!scores[k]) return;
+        const t=scores[k].t;const n=T_NORMS[k];
+        const width=Math.min(100,Math.max(0,t));
+        const cls=tLevel(t,k);
+        html+=`<div class="chart-bar-row"><span class="chart-label">${n.label}</span>
+            <div class="chart-bar-wrap"><div class="chart-bar ${cls}" style="width:${width}%"></div></div>
+            <span class="chart-t-score">T=${t}</span></div>`;
+    });
+    html+='</div>';
+    return html;
+}
+
+// ===== INTERVENTION DETAILS RENDER =====
+function renderInterventionDetails(){
+    const sel=document.getElementById('interventionModuleSelect');
+    if(!sel) return;
+    const mid=sel.value;
+    const box=document.getElementById('interventionDetailsBox');
+    const source=currentInterventionMode==='group'?INTERVENTION_GROUP:INTERVENTION_DETAILS;
+    const d=source[mid];
+    if(!d){box.innerHTML='';return;}
+    let html=`<div style="background:#eef3fb;padding:8px 12px;border-radius:8px;margin-bottom:8px;font-size:.82rem;">
+        <strong>${mid}</strong> – ${d.title} | ⏱ ${d.time} | ${currentInterventionMode==='group'?'👥 گروهی':'👤 فردی'}</div>`;
+    html+=`<div class="session-table-wrap"><table class="session-table"><thead><tr>
+        <th style="width:45px;text-align:center">جلسه</th>
+        <th style="width:15%">هدف جلسه</th>
+        <th style="width:18%">مواد/تجهیزات</th>
+        <th style="width:32%">نحوه اجرا</th>
+        <th style="width:22%">ملاک دستیابی</th>
+        <th style="width:50px;text-align:center">مدت</th>
+    </tr></thead><tbody>`;
+    d.sessions.forEach(s=>{
+        const equipParts=(s.equipment||'').split('•').map(p=>p.trim()).filter(p=>p);
+        const equipHtml=equipParts.length>1
+            ?'<div style="display:flex;flex-direction:column;gap:4px;">'+equipParts.map(p=>`<div>• ${p}</div>`).join('')+'</div>'
+            :(s.equipment||'');
+        const procHtml=(s.procedure||'').replace(/\n/g,'<br>');
+        html+=`<tr>
+            <td class="session-num">${s.num}</td>
+            <td>${s.goal}</td>
+            <td>${equipHtml}</td>
+            <td>${procHtml}</td>
+            <td>${(s.criterion||'').replace(/\n/g,'<br>')}</td>
+            <td style="text-align:center;">${s.duration}</td>
+        </tr>`;
+    });
+    html+=`</tbody></table></div>`;
+    html+=`<div class="references-box"><h4>📚 منابع (APA 7)</h4>`;
+    d.refs_fa.forEach(r=>{html+=`<div class="ref-fa">🇮🇷 ${r}</div>`;});
+    d.refs_en.forEach(r=>{html+=`<div class="ref-en">🌍 ${r}</div>`;});
+    html+='</div>';
+    box.innerHTML=html;
+}
+window.toggleInterventionDetails=function(){
+    const b=document.getElementById('interventionDetailsBox');
+    if(!b.innerHTML.trim()){alert('انتخاب کنید.');return;}
+    b.style.display=b.style.display==='none'?'block':'none';
+};
+window.toggleModuleLibrary=function(){document.getElementById('moduleLibraryBody').classList.toggle('open')};
+window.toggleHistory=function(){
+    const b=document.getElementById('historyBody');const a=document.getElementById('historyArrow');
+    b.classList.toggle('open');a.textContent=b.classList.contains('open')?'▲':'▼';
+};
+
+// ===== INTERVENTION LISTS =====
+function getStudentsWithCases(){
+    const db=getDB();
+    const ids=[...new Set(db.cases.filter(c=>c.status==='active').map(c=>c.studentId))];
+    return db.students.filter(s=>ids.includes(s.id));
+}
+function renderInterventionStudentLists(){
+    const sts=getStudentsWithCases();
+    const sel=document.getElementById('individualStudentSelect');
+    if(!sel) return;
+    const cur=sel.value;
+    sel.innerHTML='<option value="">—</option>';
+    sts.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=getStudentDisplay(s);sel.appendChild(o);});
+    if(cur) sel.value=cur;
+    const gl=document.getElementById('groupStudentsList');
+    if(!gl) return;
+    const prev=new Set([...document.querySelectorAll('input[name="groupStudent"]:checked')].map(c=>c.value));
+    gl.innerHTML='';
+    if(sts.length===0){gl.innerHTML='<div class="no-cases-msg">دانش‌آموزی با پرونده فعال نیست.</div>';return;}
+    sts.forEach(s=>{
+        const l=document.createElement('label');
+        const cb=document.createElement('input');
+        cb.type='checkbox';cb.value=s.id;cb.name='groupStudent';
+        if(prev.has(String(s.id))) cb.checked=true;
+        l.appendChild(document.createTextNode(getStudentDisplay(s)));
+        l.appendChild(cb);
+        gl.appendChild(l);
+    });
+}
+function renderInterventionHistory(){
+    const db=getDB();
+    const c=document.getElementById('historyContent');
+    if(!c) return;
+    const ivs=db.interventions||[];
+    if(ivs.length===0){c.innerHTML='<div class="text-muted">هیچ مداخله‌ای نیست.</div>';return;}
+    const byS={};
+    ivs.forEach(iv=>{if(!byS[iv.studentId]) byS[iv.studentId]=[];byS[iv.studentId].push(iv);});
+    let html='';
+    Object.keys(byS).forEach(sid=>{
+        const st=getStudentById(parseInt(sid));
+        const list=byS[sid];
+        const mods=list.map(iv=>{
+            const source=iv.mode==='group'?INTERVENTION_GROUP:INTERVENTION_DETAILS;
+            const d=source[iv.moduleId];
+            return `${iv.mode==='group'?'👥':'👤'} ${iv.moduleId}${d?' ('+d.title+')':''}`;
+        }).join(' ، ');
+        const latest=Math.max(...list.map(iv=>iv.assignedDate));
+        html+=`<div style="padding:8px 0;border-bottom:1px solid #e5ecf5;">
+            <strong>${st?getStudentDisplay(st):'—'}</strong><br>
+            <span style="font-size:.78rem;">${mods}</span>
+            <span style="font-size:.72rem;color:#7a8fa8;display:block;">🕒 ${new Date(latest).toLocaleDateString('fa-IR')}</span>
+        </div>`;
+    });
+    c.innerHTML=html;
+}
+function renderInterventions(){
+    renderInterventionStudentLists();
+    renderInterventionDetails();
+    renderInterventionHistory();
+}
+
+// ===== CASES =====
+window.onCaseActionTypeChange=function(){
+    document.getElementById('customCaseActionWrap').style.display=document.getElementById('caseActionType').value==='other'?'block':'none';
+};
+function renderCases(){
+    const db=getDB();
+    const list=document.getElementById('activeCasesList');
+    if(!list) return;
+    list.innerHTML='';
+    const active=db.cases.filter(c=>c.status==='active');
+    if(active.length===0) list.innerHTML='<div class="text-muted">پرونده فعالی نیست.</div>';
+    active.forEach(c=>{
+        const st=getStudentById(c.studentId);
+        const li=document.createElement('li');
+        li.style.cssText='padding:8px 0;border-bottom:1px solid #e5ecf5;display:flex;justify-content:space-between;align-items:center;gap:8px;';
+        li.innerHTML=`<span><span class="badge ${c.riskLevel}">${LEVEL_FA[c.riskLevel]}</span> ${st?getStudentDisplay(st):'—'}<br>
+            <span class="text-muted" style="font-size:.72rem;">${c.caseId}</span></span>
+            <button class="btn btn-danger btn-sm" onclick="deleteCase('${c.caseId}')">🗑️</button>`;
+        list.appendChild(li);
+    });
+    const sel=document.getElementById('caseActionSelect');
+    if(sel){
+        sel.innerHTML='<option value="">—</option>';
+        db.cases.filter(c=>c.status==='active').forEach(c=>{
+            const st=getStudentById(c.studentId);
+            const o=document.createElement('option');o.value=c.caseId;
+            o.textContent=`${c.caseId} – ${st?getStudentName(st):'—'}`;
+            sel.appendChild(o);
+        });
+    }
+    ['caseStudentSelect','adminReferralStudent'].forEach(id=>{
+        const el=document.getElementById(id);
+        if(!el) return;
+        const cur=el.value;
+        el.innerHTML='<option value="">—</option>';
+        db.students.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=getStudentDisplay(s);el.appendChild(o);});
+        if(cur) el.value=cur;
+    });
+    renderReferrals();
+    renderCaseActionsTable();
+}
+
+function renderCaseActionsTable(){
+    const c=document.getElementById('caseActionsTable');
+    if(!c) return;
+    const db=getDB();
+    const allActions=[];
+    db.cases.forEach(cs=>{
+        (cs.actions||[]).forEach(a=>{
+            allActions.push({...a, caseId:cs.caseId, studentId:cs.studentId});
+        });
+    });
+    if(allActions.length===0){c.innerHTML='<p class="text-muted">اقدامی ثبت نشده.</p>';return;}
+    allActions.sort((a,b)=>b.timestamp-a.timestamp);
+    let html='<table class="actions-table"><thead><tr><th>تاریخ</th><th>پرونده</th><th>دانش‌آموز</th><th>نوع اقدام</th><th>توضیحات</th><th>ثبت‌کننده</th></tr></thead><tbody>';
+    allActions.forEach(a=>{
+        const st=getStudentById(a.studentId);
+        const typeFa=ACTION_LABELS[a.type]||a.type;
+        html+=`<tr><td>${new Date(a.timestamp).toLocaleString('fa-IR')}</td>
+            <td>${a.caseId}</td>
+            <td>${st?getStudentName(st):'—'}</td>
+            <td>${typeFa}</td>
+            <td>${a.description}</td>
+            <td>${a.user||'—'}</td></tr>`;
+    });
+    html+='</tbody></table>';
+    c.innerHTML=html;
+}
+
+window.deleteCase=function(cid){
+    if(!confirm('حذف شود؟'))return;
+    const db=getDB();db.cases=db.cases.filter(c=>c.caseId!==cid);saveDB(db);renderAll();
+};
+
+function renderReferrals(){
+    const db=getDB();
+    const c=document.getElementById('referralsInbox');
+    if(!c) return;
+    const isC=currentSession.role==='counselor';
+    const title=document.getElementById('referralsTitle');
+    if(title) title.textContent=isC?'📨 ارجاعات دریافتی':'📨 ارجاعات ارسالی';
+    const refs=(db.referrals||[]).slice().sort((a,b)=>{
+        if(a.status==='pending'&&b.status!=='pending') return -1;
+        if(a.status!=='pending'&&b.status==='pending') return 1;
+        return b.createdAt-a.createdAt;
+    });
+    if(refs.length===0){c.innerHTML='<div class="text-muted" style="padding:10px;">هیچ ارجاعی نیست.</div>';return;}
+    let html='';
+    refs.forEach(r=>{
+        const st=getStudentById(r.studentId);
+        const pB=r.priority==='urgent'?'<span class="badge red">فوری</span>':'<span class="badge gray">عادی</span>';
+        const sB=r.status==='pending'?'<span class="badge yellow">در انتظار</span>':r.status==='handled'?'<span class="badge green">رسیدگی</span>':'<span class="badge gray">رد</span>';
+        html+=`<div class="report-student-card" style="border-right-color:${r.priority==='urgent'?'#b02a37':'#c98b1a'}">
+            <div class="report-student-header"><span class="report-student-name">👤 ${st?getStudentDisplay(st):'—'}</span><div class="flex" style="gap:6px;">${pB}${sB}</div></div>
+            <div style="font-size:.85rem;background:#f8fafe;padding:8px;border-radius:8px;margin:6px 0;">${r.description}</div>
+            <div style="font-size:.72rem;color:#7a8fa8;">📤 ${r.createdBy} | 🕒 ${new Date(r.createdAt).toLocaleString('fa-IR')}</div>
+            ${r.handledNote?`<div style="font-size:.75rem;color:#1e7e34;margin-top:4px;">✅ ${r.handledNote}</div>`:''}
+            ${isC&&r.status==='pending'?`<div class="flex" style="gap:6px;margin-top:8px;">
+                <button class="btn btn-success btn-sm" onclick="handleReferral(${r.id},'create-case')">📁 پرونده</button>
+                <button class="btn btn-outline btn-sm" onclick="handleReferral(${r.id},'handled')">✅</button>
+                <button class="btn btn-danger btn-sm" onclick="handleReferral(${r.id},'dismissed')">❌</button>
+            </div>`:''}
+        </div>`;
+    });
+    c.innerHTML=html;
+}
+
+window.handleReferral=function(id,action){
+    const db=getDB();const r=db.referrals.find(x=>x.id===id);
+    if(!r) return;
+    if(action==='create-case'){
+        if(db.cases.some(c=>c.studentId===r.studentId&&c.status==='active')){alert('پرونده فعال دارد.');return;}
+        const caseId=`CASE-${new Date().getFullYear()}-${String(db.nextCaseId).padStart(4,'0')}`;
+        db.nextCaseId++;
+        db.cases.push({id:db.cases.length+1,caseId,studentId:r.studentId,riskLevel:calculateRisks(r.studentId).level,status:'active',createdAt:Date.now(),updatedAt:Date.now(),actions:[{timestamp:Date.now(),type:'note',description:'از ارجاع: '+r.description,user:currentSession.name}],followUpNeeded:false});
+        r.status='handled';r.handledBy=currentSession.name;r.handledAt=Date.now();r.handledNote='پرونده '+caseId;
+    }else if(action==='handled'){
+        r.status='handled';r.handledBy=currentSession.name;r.handledAt=Date.now();r.handledNote=prompt('یادداشت:')||'رسیدگی شد';
+    }else if(action==='dismissed'){
+        r.status='dismissed';r.handledBy=currentSession.name;r.handledAt=Date.now();r.handledNote=prompt('دلیل:')||'رد شد';
+    }
+    saveDB(db);renderAll();
+};
+
+// ===== COMPREHENSIVE REPORT (با محافظت از خطا) =====
+window.openCompReportModal=function(){
+    try{
+        const html=buildCompReportHtml();
+        document.getElementById('compReportContent').innerHTML=html;
+        document.getElementById('compReportModal').classList.add('active');
+    }catch(e){
+        console.error('openCompReportModal:',e);
+        alert('خطا در ساخت گزارش جامع: '+e.message);
+    }
+};
+function buildCompReportHtml(){
+    const db=getDB();
+    const sts=db.students.filter(s=>
+        db.cases.some(c=>c.studentId===s.id)||
+        db.screenings.some(sc=>sc.studentId===s.id)||
+        db.interventions.some(iv=>iv.studentId===s.id)||
+        (db.referrals||[]).some(r=>r.studentId===s.id)
+    );
+    if(sts.length===0) return '<p class="text-muted" style="text-align:center;padding:20px;">هیچ دانش‌آموزی با پرونده، غربالگری، مداخله یا ارجاع یافت نشد.</p>';
+    let html='';
+    sts.forEach(st=>{
+        const r=calculateRisks(st.id);
+        const scrs=db.screenings.filter(s=>s.studentId===st.id).sort((a,b)=>a.timestamp-b.timestamp);
+        const ivs=db.interventions.filter(iv=>iv.studentId===st.id).sort((a,b)=>a.assignedDate-b.assignedDate);
+        const refs=(db.referrals||[]).filter(r=>r.studentId===st.id);
+        html+=`<div class="report-student-card">
+            <div class="report-student-header"><span class="report-student-name">👤 ${getStudentName(st)} (کد ${st.id})</span><span class="badge ${r.level}">${LEVEL_FA[r.level]} (${r.overall})</span></div>`;
+        html+=`<div class="report-section"><div class="report-section-title">🎯 مداخلات</div>`;
+        if(ivs.length===0) html+=`<div class="report-empty">هیچ.</div>`;
+        else{
+            html+=`<table style="width:100%;border-collapse:collapse;font-size:.75rem;"><thead><tr><th style="background:#1b4a7a;color:#fff;padding:6px;">تاریخ</th><th style="background:#1b4a7a;color:#fff;padding:6px;">ماژول</th><th style="background:#1b4a7a;color:#fff;padding:6px;">حالت</th><th style="background:#1b4a7a;color:#fff;padding:6px;">وضعیت</th></tr></thead><tbody>`;
+            ivs.forEach(iv=>{
+                const source=iv.mode==='group'?INTERVENTION_GROUP:INTERVENTION_DETAILS;
+                const det=source[iv.moduleId];
+                html+=`<tr><td style="border:1px solid #d0dae8;padding:5px;">${new Date(iv.assignedDate).toLocaleDateString('fa-IR')}</td><td style="border:1px solid #d0dae8;padding:5px;">${iv.moduleId} ${det?'- '+det.title:''}</td><td style="border:1px solid #d0dae8;padding:5px;">${iv.mode==='group'?'گروهی':'فردی'}</td><td style="border:1px solid #d0dae8;padding:5px;">${iv.status==='active'?'فعال':iv.status==='completed'?'تکمیل':'در انتظار'}</td></tr>`;
+            });
+            html+='</tbody></table>';
+        }
+        html+=`</div>`;
+        html+=`<div class="report-section"><div class="report-section-title">📋 غربالگری‌ها</div>`;
+        if(scrs.length===0) html+=`<div class="report-empty">هیچ.</div>`;
+        else{
+            html+=`<table style="width:100%;border-collapse:collapse;font-size:.75rem;"><thead><tr><th style="background:#1b4a7a;color:#fff;padding:6px;">تاریخ</th><th style="background:#1b4a7a;color:#fff;padding:6px;">دوره</th><th style="background:#1b4a7a;color:#fff;padding:6px;">قربانی</th><th style="background:#1b4a7a;color:#fff;padding:6px;">قلدری</th><th style="background:#1b4a7a;color:#fff;padding:6px;">انزوا</th><th style="background:#1b4a7a;color:#fff;padding:6px;">جرأت</th><th style="background:#1b4a7a;color:#fff;padding:6px;">فشار</th><th style="background:#1b4a7a;color:#fff;padding:6px;">تعلق</th><th style="background:#1b4a7a;color:#fff;padding:6px;">کمک</th><th style="background:#1b4a7a;color:#fff;padding:6px;">تماشاگر</th></tr></thead><tbody>`;
+            scrs.forEach((s,idx)=>{
+                const sc=s.scores||{};
+                const fmt=k=>sc[k]?sc[k].t:'—';
+                html+=`<tr><td style="border:1px solid #d0dae8;padding:5px;">${new Date(s.timestamp).toLocaleDateString('fa-IR')}</td><td style="border:1px solid #d0dae8;padding:5px;"><span class="t-label">T${idx+1}</span></td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('victim')}</td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('bully')}</td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('isolation')}</td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('assert')}</td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('peer')}</td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('belong')}</td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('help')}</td><td style="border:1px solid #d0dae8;padding:5px;">${fmt('bystander')}</td></tr>`;
+            });
+            html+='</tbody></table>';
+        }
+        html+=`</div>`;
+        if(refs.length>0){
+            html+=`<div class="report-section"><div class="report-section-title">📨 ارجاعات (${refs.length})</div>`;
+            refs.forEach(r=>{
+                html+=`<div class="report-item"><span class="report-item-date">📅 ${new Date(r.createdAt).toLocaleDateString('fa-IR')}</span> — ${r.priority==='urgent'?'🔴 فوری':'⚪ عادی'} — ${r.status==='pending'?'در انتظار':r.status==='handled'?'رسیدگی شده':'رد شده'}<div class="report-item-detail">${r.description}</div></div>`;
+            });
+            html+=`</div>`;
+        }
+        html+=`</div>`;
+    });
+    return html;
+}
+window.downloadCompReportWord=function(){
+    const html=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><style>body{font-family:Tahoma;direction:rtl;font-size:11pt}</style></head><body dir="rtl"><h1 style="text-align:center;">گزارش جامع</h1>${buildCompReportHtml()}</body></html>`;
+    const blob=new Blob(['\ufeff',html],{type:'application/msword'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='گزارش.doc';a.click();
+};
+window.printCompReport=function(){
+    const content=document.getElementById('compReportContent').innerHTML;
+    const w=window.open('','_blank');
+    w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>گزارش</title><style>body{font-family:Tahoma;direction:rtl;padding:20px}</style></head><body>${content}</body></html>`);
+    w.document.close();setTimeout(()=>w.print(),500);
+};
+
+// ===== OUTCOMES =====
+function renderOutcomes(){
+    const db=getDB();
+    const scr=db.screenings;
+    const ids=['outcomeVictimization','outcomeBully','outcomeIsolation','outcomeAssertiveness','outcomePeer','outcomeBelonging','outcomeHelp','outcomeBystander'];
+    if(scr.length>0){
+        const latest={};
+        scr.forEach(s=>{if(!latest[s.studentId]||s.timestamp>latest[s.studentId].timestamp) latest[s.studentId]=s;});
+        const vals=Object.values(latest);
+        const avgT=k=>{const arr=vals.filter(s=>s.scores&&s.scores[k]).map(s=>s.scores[k].t);if(!arr.length) return '—';return (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1);};
+        const map={outcomeVictimization:'victim',outcomeBully:'bully',outcomeIsolation:'isolation',outcomeAssertiveness:'assert',outcomePeer:'peer',outcomeBelonging:'belong',outcomeHelp:'help',outcomeBystander:'bystander'};
+        Object.keys(map).forEach(id=>{const el=document.getElementById(id);if(el) el.textContent=avgT(map[id]);});
+    }else{
+        ids.forEach(id=>{const el=document.getElementById(id);if(el) el.textContent='—';});
+    }
+    document.getElementById('outcomeClosedCases').textContent=db.cases.filter(c=>c.status==='closed').length;
+    const sel=document.getElementById('outcomeStudentSelect');
+    if(sel){
+        const cur=sel.value;
+        sel.innerHTML='<option value="">—</option>';
+        const caseIds=[...new Set(db.cases.map(c=>c.studentId))];
+        db.students.filter(s=>caseIds.includes(s.id)).forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=getStudentDisplay(s);sel.appendChild(o);});
+        if(cur) sel.value=cur;
+    }
+}
+
+function renderOutcomeIndividualReport(studentId){
+    const db=getDB();const rep=document.getElementById('outcomeIndividualReport');
+    if(!studentId){rep.innerHTML='<span class="text-muted">انتخاب کنید.</span>';return;}
+    const st=getStudentById(studentId);if(!st){rep.innerHTML='<span class="text-muted">یافت نشد.</span>';return;}
+    const scrs=db.screenings.filter(s=>s.studentId===studentId).sort((a,b)=>a.timestamp-b.timestamp);
+    if(!scrs.length){rep.innerHTML='<span class="text-muted">غربالگری نیست.</span>';return;}
+    rep.innerHTML=`<strong>${getStudentName(st)}</strong><br><small>تعداد غربالگری: ${scrs.length}</small>`+buildComparativeChart(scrs);
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+    const db=updateAllStudentRisks();
+    const st=db.students,inc=db.incidents;
+    const set=(id,v)=>{const el=document.getElementById(id);if(el) el.textContent=v;};
+    set('greenCount',st.filter(s=>s.riskLevel==='green').length);
+    set('yellowCount',st.filter(s=>s.riskLevel==='yellow').length);
+    set('orangeCount',st.filter(s=>s.riskLevel==='orange').length);
+    set('redCount',st.filter(s=>s.riskLevel==='red').length);
+    set('totalStudents',st.length);
+    set('confirmedIncidents',inc.filter(i=>i.status==='confirmed'||i.status==='resolved').length);
+    set('activeCases',db.cases.filter(c=>c.status==='active').length);
+    set('pendingReferrals',(db.referrals||[]).filter(r=>r.status==='pending').length);
+    set('teacherObsCount',db.observations.filter(o=>o.source==='teacher').length);
+    set('parentObsCount',db.observations.filter(o=>o.source==='parent').length);
+    const sr=calculateSchoolRisk();
+    set('schoolRiskLevel',st.length?LEVEL_FA[sr.level]:'—');
+    if(st.length){
+        const vic=st.filter(s=>s.victimizationRisk>=45).length;
+        const perp=st.filter(s=>s.perpetrationRisk>=45).length;
+        const at=st.filter(s=>s.riskLevel!=='green').length;
+        set('victimPrevalence',((vic/st.length)*100).toFixed(1)+'٪');
+        set('perpPrevalence',((perp/st.length)*100).toFixed(1)+'٪');
+        set('overallPrevalence',((at/st.length)*100).toFixed(1)+'٪');
+    }else{
+        ['victimPrevalence','perpPrevalence','overallPrevalence'].forEach(id=>set(id,'—'));
+    }
+    const sList=document.getElementById('smartSuggestions');
+    if(sList){
+        sList.innerHTML='';
+        if(st.length===0) sList.innerHTML='<li>داده‌ای نیست.</li>';
+        else{
+            const high=st.filter(s=>['red','orange'].includes(s.riskLevel));
+            if(high.length>0) sList.innerHTML+=`<li>🔴 ${high.length} پرخطر</li>`;
+            const pend=(db.referrals||[]).filter(r=>r.status==='pending').length;
+            if(pend>0) sList.innerHTML+=`<li>📨 ${pend} ارجاع</li>`;
+            if(!sList.innerHTML) sList.innerHTML='<li>✅ مطلوب</li>';
+        }
+    }
+    checkFollowUps();
+    ['screeningStudentSelect','incidentVictim','incidentPerpetrator'].forEach(id=>{
+        const el=document.getElementById(id);if(!el) return;
+        const cur=el.value;
+        el.innerHTML=id==='incidentPerpetrator'?'<option value="">— اختیاری —</option>':'<option value="">— انتخاب —</option>';
+        db.students.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=getStudentDisplay(s);el.appendChild(o);});
+        if(cur) el.value=cur;
+    });
+}
+
+// ===== LOCATIONS =====
+function renderLocationOptions(){
+    const db=getDB();const sel=document.getElementById('incidentLocation');
+    if(!sel) return;
+    const cur=sel.value;
+    sel.innerHTML='<option value="">—</option>';
+    (db.locations||DEFAULT_LOCATIONS).forEach(loc=>{const o=document.createElement('option');o.value=loc;o.textContent=loc;sel.appendChild(o);});
+    if(cur) sel.value=cur;
+}
+function renderLocationList(){
+    const db=getDB();const list=document.getElementById('locationList');
+    if(!list) return;
+    const locs=db.locations||DEFAULT_LOCATIONS;
+    const cnt={};db.incidents.forEach(i=>cnt[i.location]=(cnt[i.location]||0)+1);
+    let html='';
+    locs.forEach(loc=>{
+        const used=cnt[loc]||0;
+        html+=`<div class="location-item ${used>0?'used':''}">
+            <span>📍 <strong>${loc}</strong>${used>0?` (${used})`:''}</span>
+            <button class="btn btn-danger btn-sm" onclick="deleteLocation('${loc.replace(/'/g,"\\'")}')">🗑️</button>
+        </div>`;
+    });
+    list.innerHTML=html;
+}
+window.openLocationModal=function(){
+    if(currentSession.role!=='admin'){alert('فقط مدیر.');return;}
+    document.getElementById('newLocationName').value='';
+    document.getElementById('locationModalMsg').textContent='';
+    renderLocationList();
+    document.getElementById('locationModal').classList.add('active');
+};
+window.saveNewLocation=function(){
+    const n=document.getElementById('newLocationName').value.trim();
+    const msg=document.getElementById('locationModalMsg');
+    if(!n){msg.style.color='#b02a37';msg.textContent='❌ نام.';return;}
+    const db=getDB();
+    if(!db.locations) db.locations=[...DEFAULT_LOCATIONS];
+    if(db.locations.includes(n)){msg.style.color='#c98b1a';msg.textContent='⚠️ تکراری.';return;}
+    db.locations.push(n);saveDB(db);
+    msg.style.color='#1e7e34';msg.textContent='✅';
+    document.getElementById('newLocationName').value='';
+    renderLocationList();renderLocationOptions();
+};
+window.deleteLocation=function(n){
+    const db=getDB();
+    const used=db.incidents.filter(i=>i.location===n).length;
+    if(used>0&&!confirm(`${used} حادثه. حذف؟`)) return;
+    db.locations=db.locations.filter(l=>l!==n);saveDB(db);
+    renderLocationList();renderLocationOptions();
+};
+
+// ===== RISK MAP =====
+function renderRiskMap(){
+    const db=getDB();const c=document.getElementById('riskMapContainer');
+    if(!c) return;c.innerHTML='';
+    const locs=db.locations||DEFAULT_LOCATIONS;
+    const cnt={};locs.forEach(l=>cnt[l]=0);
+    db.incidents.forEach(i=>cnt[i.location||'نامشخص']=(cnt[i.location||'نامشخص']||0)+1);
+    locs.forEach(loc=>{
+        const n=cnt[loc]||0;
+        let color='#28a745',label='🟢';
+        if(n>=15){color='#dc3545';label='🔴';}else if(n>=7){color='#ffc107';label='🟡';}
+        const div=document.createElement('div');
+        div.className='card';
+        div.style.cssText='text-align:center;padding:14px 12px;';
+        div.innerHTML=`<div style="font-weight:600;color:#0b2a4a;">📍 ${loc}</div>
+            <div style="font-size:.78rem;margin-top:6px;"><strong>${n}</strong> حادثه ${label}</div>
+            <div style="width:100%;height:6px;background:${color};border-radius:10px;margin-top:8px;"></div>`;
+        c.appendChild(div);
+    });
+    const sorted=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>0);
+    const insight=document.getElementById('riskMapInsight');
+    if(insight) insight.textContent=sorted.length?`📍 پرحادثه‌ترین: ${sorted[0][0]} (${sorted[0][1]})`:'هیچ.';
+}
+
+// ===== TEACHER PANEL =====
+function renderTeacherPanel(){
+    const db=getDB();
+    let assigned=[];
+    if(currentSession.role==='teacher'){
+        const myClasses=[];
+        Object.keys(db.classAssignments||{}).forEach(cn=>{
+            if((db.classAssignments[cn]||[]).includes(currentSession.username)) myClasses.push(cn);
+        });
+        assigned=db.students.filter(s=>myClasses.includes(s.class));
+    }else assigned=db.students;
+    const list=document.getElementById('teacherStudentsList');
+    if(list){
+        if(assigned.length===0){list.innerHTML='<p class="text-muted">دانش‌آموزی اختصاص نیافته.</p>';}
+        else{
+            let html='<table style="font-size:.82rem;"><thead><tr><th>کد</th><th>نام</th><th>کلاس</th><th>خطر</th></tr></thead><tbody>';
+            assigned.forEach(s=>{html+=`<tr><td>${s.id}</td><td>${getStudentName(s)}</td><td>${s.class||'—'}</td><td><span class="badge ${s.riskLevel}">${LEVEL_FA[s.riskLevel]}</span></td></tr>`;});
+            list.innerHTML=html+'</tbody></table>';
+        }
+    }
+    const tSel=document.getElementById('teacherObsStudent');
+    if(tSel){
+        const cur=tSel.value;
+        tSel.innerHTML='<option value="">—</option>';
+        assigned.forEach(s=>{const o=document.createElement('option');o.value=s.id;o.textContent=getStudentDisplay(s);tSel.appendChild(o);});
+        if(cur) tSel.value=cur;
+    }
+    const typeSel=document.getElementById('teacherObsType');
+    if(typeSel&&!typeSel.dataset.bound){
+        typeSel.dataset.bound='1';
+        typeSel.addEventListener('change',function(){
+            document.getElementById('customObsTypeWrap').style.display=this.value==='سایر'?'block':'none';
+        });
+    }
+}
+
+// ===== PARENT PANEL (با اصلاح: خواندن مستقیم از DB) =====
+function renderParentPanel(){
+    const db=getDB();
+    // ⚠️ اصلاح: همیشه فرزندان را بر اساس کد ملی پدر جستجو کن (نه از cache)
+    const children=db.students.filter(s=>String(s.fatherNationalId)===String(currentSession.username));
+    if(children.length===0){
+        document.getElementById('parentChildName').textContent='(—)';
+        document.getElementById('parentChildSelectorWrap').style.display='none';
+        ['parentScreeningStatus','parentRiskLevel','parentVictimScore','parentPerpScore','parentActiveModule'].forEach(id=>{const el=document.getElementById(id);if(el) el.textContent='—';});
+        document.getElementById('parentSuggestions').innerHTML='<li>دانش‌آموزی با کد ملی شما به عنوان پدر ثبت نشده است. لطفاً با مدیر مدرسه تماس بگیرید.</li>';
+        return;
+    }
+    const wrap=document.getElementById('parentChildSelectorWrap');
+    const sel=document.getElementById('parentChildSelect');
+    if(children.length>1){
+        wrap.style.display='block';
+        const cur=sel.value;
+        sel.innerHTML='';
+        children.forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=getStudentDisplay(c);sel.appendChild(o);});
+        if(cur&&children.some(c=>c.id===parseInt(cur))) sel.value=cur;
+        else{sel.value=children[0].id;currentParentChildId=children[0].id;}
+    }else{wrap.style.display='none';currentParentChildId=children[0].id;}
+    const st=children.find(c=>c.id===currentParentChildId)||children[0];
+    document.getElementById('parentChildName').textContent=getStudentName(st);
+    const s=getLatestScreening(st.id);
+    document.getElementById('parentScreeningStatus').textContent=s?'انجام شده':'انجام نشده';
+    const r=calculateRisks(st.id);
+    document.getElementById('parentRiskLevel').textContent=`${LEVEL_FA[r.level]} (${r.overall})`;
+    document.getElementById('parentVictimScore').textContent=r.victimization;
+    document.getElementById('parentPerpScore').textContent=r.perpetration;
+    document.getElementById('parentActiveModule').textContent=st.activeModule||'—';
+    const sug=[];
+    if(r.victimization>=50) sug.push('🛡️ در معرض قلدری.');
+    if(r.perpetration>=50) sug.push('⚠️ رفتار قلدرانه.');
+    if(r.bystander>=40) sug.push('👀 شاهد قلدری.');
+    if(r.supportNeed>=60) sug.push('🤝 نیازمند حمایت.');
+    if(sug.length===0) sug.push('✅ مطلوب.');
+    const ul=document.getElementById('parentSuggestions');
+    ul.innerHTML='';sug.forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li);});
+}
+window.onParentChildChange=function(id){currentParentChildId=parseInt(id);renderParentPanel();};
+
+// ===== RENDER ALL =====
+function renderAll(){
+    if(!currentSession) return;
+    try{updateAllStudentRisks();}catch(e){console.error('updateAllStudentRisks:',e);}
+    try{renderDashboard();}catch(e){console.error('renderDashboard:',e);}
+    try{renderStudentsTable();}catch(e){console.error('renderStudentsTable:',e);}
+    try{renderIncidents();}catch(e){console.error('renderIncidents:',e);}
+    try{renderRiskMap();}catch(e){console.error('renderRiskMap:',e);}
+    try{renderInterventions();}catch(e){console.error('renderInterventions:',e);}
+    try{renderCases();}catch(e){console.error('renderCases:',e);}
+    try{renderOutcomes();}catch(e){console.error('renderOutcomes:',e);}
+    try{renderParentPanel();}catch(e){console.error('renderParentPanel:',e);}
+    try{renderTeacherPanel();}catch(e){console.error('renderTeacherPanel:',e);}
+    try{renderLocationOptions();}catch(e){console.error('renderLocationOptions:',e);}
+    try{renderStaffList();}catch(e){console.error('renderStaffList:',e);}
+    try{renderScreeningHistory();}catch(e){console.error('renderScreeningHistory:',e);}
+}
+
+function renderIncidents(){
+    const db=getDB();const tb=document.getElementById('incidentsTableBody');
+    if(!tb) return;tb.innerHTML='';
+    const sevFa=['','خیلی کم','کم','متوسط','زیاد','خیلی زیاد'];
+    const statusFa={pending:'در انتظار',confirmed:'تأییدشده',rejected:'ردشده',resolved:'حل‌شده'};
+    db.incidents.slice().reverse().forEach(i=>{
+        const v=getStudentById(i.victimId);
+        const vN=v?getStudentDisplay(v):(i.victimId?`کد ${i.victimId}`:'ناشناس');
+        let act='';
+        if(i.status==='pending') act=`<button class="btn btn-success btn-sm" onclick="confirmIncident(${i.id})">تأیید</button> <button class="btn btn-danger btn-sm" onclick="rejectIncident(${i.id})">رد</button>`;
+        else if(i.status==='confirmed') act=`<button class="btn btn-warning btn-sm" onclick="resolveIncident(${i.id})">حل</button>`;
+        else act='—';
+        const tr=document.createElement('tr');
+        tr.innerHTML=`<td>${i.incidentId||'INC-'+i.id}</td><td>${i.type}</td><td>${i.location||'—'}</td><td>${sevFa[i.severity||1]}</td><td>${vN}</td><td>${i.source}</td><td><span class="badge gray">${statusFa[i.status]||i.status}</span></td><td>${act}</td>`;
+        tb.appendChild(tr);
+    });
+}
+window.confirmIncident=function(id){
+    const db=getDB();const i=db.incidents.find(x=>x.id===id);
+    if(i){i.status='confirmed';i.confirmedAt=Date.now();saveDB(db);updateAllStudentRisks();renderAll();}
+};
+window.rejectIncident=function(id){
+    const db=getDB();const i=db.incidents.find(x=>x.id===id);
+    if(i){i.status='rejected';saveDB(db);updateAllStudentRisks();renderAll();}
+};
+window.resolveIncident=function(id){
+    const db=getDB();const i=db.incidents.find(x=>x.id===id);
+    if(i){i.status='resolved';i.resolvedAt=Date.now();saveDB(db);updateAllStudentRisks();renderAll();}
+};
+
+window.deleteStudent=function(id){
+    if(!confirm('حذف شود؟'))return;
+    const db=getDB();
+    db.students=db.students.filter(s=>s.id!==id);
+    db.incidents=db.incidents.filter(i=>i.victimId!==id&&i.perpetratorId!==id);
+    db.observations=db.observations.filter(o=>o.studentId!==id);
+    db.screenings=db.screenings.filter(s=>s.studentId!==id);
+    db.cases=db.cases.filter(c=>c.studentId!==id);
+    db.interventions=db.interventions.filter(iv=>iv.studentId!==id);
+    db.referrals=(db.referrals||[]).filter(r=>r.studentId!==id);
+    saveDB(db);renderAll();
+};
+
+// ===== RESET (با ریست پیامدها) =====
+window.resetAll=function(){
+    if(currentSession.role!=='admin'){alert('فقط مدیر.');return;}
+    if(!confirm('⚠️ همه داده‌های مدرسه پاک می‌شود. مطمئن هستید؟')) return;
+    if(!confirm('بازگشت‌ناپذیر!')) return;
+    localStorage.removeItem(getSchoolKey(currentSession.schoolUsername));
+    const root=getRootDB();
+    const toDel=[];
+    Object.keys(root.accounts).forEach(k=>{const a=root.accounts[k];if(a.schoolUsername===currentSession.schoolUsername&&a.role!=='admin') toDel.push(k);});
+    toDel.forEach(k=>delete root.accounts[k]);
+    saveRootDB(root);
+    // ⚠️ ریست UI پیامدها
+    const rep=document.getElementById('outcomeIndividualReport');
+    if(rep) rep.innerHTML='';
+    const osSel=document.getElementById('outcomeStudentSelect');
+    if(osSel) osSel.innerHTML='<option value="">—</option>';
+    const cm=document.getElementById('chartModalContent');
+    if(cm) cm.innerHTML='';
+    closeModal('chartModal');
+    closeModal('compReportModal');
+    closeModal('observationsModal');
+    renderAll();
+    alert('✅ داده‌های مدرسه و پیامدها پاک شد.');
+};
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded',function(){
+    const saved=localStorage.getItem(SESSION_KEY);
+    if(saved){
+        try{
+            currentSession=JSON.parse(saved);
+            const root=getRootDB();
+            if(!root.schools[currentSession.schoolUsername]){currentSession=null;localStorage.removeItem(SESSION_KEY);}
+            else if(currentSession.role==='parent') currentParentChildId=(currentSession.studentIds||[])[0]||null;
+        }catch(e){currentSession=null;localStorage.removeItem(SESSION_KEY);}
+    }
+    if(currentSession){
+        try{showApp();}catch(e){console.error('showApp:',e);}
+    }else{
+        document.getElementById('loginOverlay').classList.add('active');
+        if(Object.keys(getRootDB().schools).length===0) showRegister();
+    }
+    try{renderScreeningReferences();}catch(e){console.error(e);}
+    document.querySelectorAll('#tabsContainer button').forEach(btn=>{
+        btn.addEventListener('click',function(){
+            const panelId=this.dataset.panel;
+            if(!panelId) return;
+            const panel=document.getElementById('panel-'+panelId);
+            if(!panel){console.error('Panel not found:',panelId);return;}
+            document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+            panel.classList.add('active');
+            document.querySelectorAll('#tabsContainer button').forEach(b=>b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+    ['loginUsername','loginPassword'].forEach(id=>{const el=document.getElementById(id);if(el) el.addEventListener('keypress',e=>{if(e.key==='Enter') doLogin();});});
+    document.getElementById('incidentType').addEventListener('change',function(){document.getElementById('customTypeContainer').style.display=this.value==='سایر'?'block':'none';});
+    document.getElementById('addStudentBtn').addEventListener('click',function(){
+        const db=getDB();
+        const fn=document.getElementById('studentFirstName').value.trim();
+        const ln=document.getElementById('studentLastName').value.trim();
+        const fid=document.getElementById('studentFatherNationalId').value.trim();
+        const fb=document.getElementById('studentFeedback');
+        if(!fn||!ln){fb.style.color='#b02a37';fb.textContent='❌ نام.';return;}
+        if(!/^\d{10}$/.test(fid)){fb.style.color='#b02a37';fb.textContent='❌ کد ملی ۱۰ رقم.';return;}
+        const s={id:db.nextStudentId++,firstName:fn,lastName:ln,schoolType:document.getElementById('studentSchoolType').value,gradeLevel:document.getElementById('studentGradeLevel').value,grade:document.getElementById('studentGrade').value,class:document.getElementById('studentClass').value.trim()||'نامشخص',fatherName:document.getElementById('studentFatherName').value.trim(),fatherNationalId:fid,riskLevel:'green',riskScore:0,victimizationRisk:0,perpetrationRisk:0,bystanderRisk:0,supportNeedRisk:0,activeModule:'پیشگیری'};
+        db.students.push(s);saveDB(db);
+        createParentAccount(s);
+        updateAllStudentRisks();renderAll();
+        fb.style.color='#1e7e34';fb.textContent=`✅ ${getStudentName(s)} اضافه شد.`;
+        ['studentFirstName','studentLastName','studentClass','studentFatherName','studentFatherNationalId'].forEach(id=>document.getElementById(id).value='');
+    });
+    document.getElementById('addStaffBtn').addEventListener('click',function(){
+        const role=document.getElementById('staffRole').value;
+        const fn=document.getElementById('staffFirstName').value.trim();
+        const ln=document.getElementById('staffLastName').value.trim();
+        const nid=document.getElementById('staffNationalId').value.trim();
+        const fb=document.getElementById('staffFeedback');
+        if(!fn||!ln){fb.style.color='#b02a37';fb.textContent='❌ نام.';return;}
+        if(!/^\d{10}$/.test(nid)){fb.style.color='#b02a37';fb.textContent='❌ کد ملی.';return;}
+        const r=createStaffAccount(fn,ln,nid,role);
+        if(r.error){fb.style.color='#b02a37';fb.textContent='❌ '+r.error;return;}
+        fb.style.color='#1e7e34';fb.textContent=`✅ ${role==='counselor'?'مشاور':'معلم'} اضافه شد (${nid}).`;
+        ['staffFirstName','staffLastName','staffNationalId'].forEach(id=>document.getElementById(id).value='');
+        renderStaffList();
+    });
+    document.getElementById('submitIncidentBtn').addEventListener('click',function(){
+        const db=getDB();
+        let type=document.getElementById('incidentType').value;
+        if(type==='سایر'){type=document.getElementById('customIncidentType').value.trim();if(!type) return alert('نوع.');}
+        const loc=document.getElementById('incidentLocation').value;
+        if(!loc){document.getElementById('incidentFeedback').textContent='❌ مکان.';return;}
+        const vid=parseInt(document.getElementById('incidentVictim').value);
+        if(!vid){document.getElementById('incidentFeedback').textContent='❌ قربانی.';return;}
+        db.incidents.push({id:db.nextIncidentId++,incidentId:`INC-${new Date().getFullYear()}-${String(db.nextIncidentId).padStart(4,'0')}`,type,location:loc,severity:parseInt(document.getElementById('incidentSeverity').value)||1,victimId:vid,perpetratorId:parseInt(document.getElementById('incidentPerpetrator').value)||null,source:document.getElementById('incidentSource').value,status:'pending',description:document.getElementById('incidentDescription').value||'',timestamp:Date.now(),resolvedAt:null});
+        saveDB(db);
+        document.getElementById('incidentFeedback').textContent='✅';
+        ['incidentDescription','customIncidentType'].forEach(id=>document.getElementById(id).value='');
+        updateAllStudentRisks();renderAll();
+    });
+    document.getElementById('submitAnonymousIncidentBtn').addEventListener('click',function(){
+        const db=getDB();
+        let type=document.getElementById('incidentType').value;
+        if(type==='سایر'){type=document.getElementById('customIncidentType').value.trim();if(!type) return alert('نوع.');}
+        db.incidents.push({id:db.nextIncidentId++,incidentId:`INC-${new Date().getFullYear()}-${String(db.nextIncidentId).padStart(4,'0')}`,type,location:document.getElementById('incidentLocation').value||'نامشخص',severity:parseInt(document.getElementById('incidentSeverity').value)||1,victimId:null,perpetratorId:null,source:'ناشناس',status:'pending',description:'[ناشناس] '+(document.getElementById('incidentDescription').value||''),timestamp:Date.now(),resolvedAt:null});
+        saveDB(db);document.getElementById('incidentFeedback').textContent='✅';updateAllStudentRisks();renderAll();
+    });
+    document.getElementById('startScreeningBtn').addEventListener('click',function(){
+        const v=document.getElementById('screeningStudentSelect').value;
+        if(!v) return alert('دانش‌آموز.');
+        currentScreeningStudentId=parseInt(v);
+        renderTestSelector();
+    });
+    document.getElementById('assignInterventionBtn').addEventListener('click',function(){
+        const db=getDB();
+        const mid=document.getElementById('interventionModuleSelect').value;
+        const source=currentInterventionMode==='group'?INTERVENTION_GROUP:INTERVENTION_DETAILS;
+        const det=source[mid];
+        const fb=document.getElementById('interventionFeedback');
+        fb.style.color='#1e7e34';
+        if(currentInterventionMode==='individual'){
+            const sid=parseInt(document.getElementById('individualStudentSelect').value);
+            if(!sid){fb.style.color='#b02a37';fb.textContent='❌ دانش‌آموز.';return;}
+            db.interventions.push({id:db.interventions.length+1,studentId:sid,moduleId:mid,mode:'individual',status:'active',assignedDate:Date.now(),assignedBy:currentSession.name,time:det?det.time:'',sessionCount:det?det.sessions.length:0});
+            const st=db.students.find(s=>s.id===sid);if(st) st.activeModule=mid;
+            saveDB(db);fb.textContent=`✅ ${mid} به کد ${sid} تخصیص.`;
+        }else{
+            const checked=[...document.querySelectorAll('input[name="groupStudent"]:checked')];
+            if(checked.length===0){fb.style.color='#b02a37';fb.textContent='❌ حداقل یک.';return;}
+            const gid='GRP-'+Date.now();
+            checked.forEach(cb=>{
+                const sid=parseInt(cb.value);
+                db.interventions.push({id:db.interventions.length+1,studentId:sid,moduleId:mid,mode:'group',groupId:gid,status:'active',assignedDate:Date.now(),assignedBy:currentSession.name,time:det?det.time:'',sessionCount:det?det.sessions.length:0});
+                const st=db.students.find(s=>s.id===sid);if(st) st.activeModule=mid;
+            });
+            saveDB(db);fb.textContent=`✅ ${mid} به ${checked.length} نفر.`;
+            checked.forEach(cb=>cb.checked=false);
+        }
+        renderAll();
+    });
+    document.getElementById('createCaseBtn').addEventListener('click',function(){
+        const db=getDB();
+        const sid=parseInt(document.getElementById('caseStudentSelect').value);
+        if(!sid) return alert('دانش‌آموز.');
+        if(db.cases.some(c=>c.studentId===sid&&c.status==='active')){document.getElementById('caseCreateFeedback').textContent='❌ پرونده فعال.';return;}
+        const cid=`CASE-${new Date().getFullYear()}-${String(db.nextCaseId).padStart(4,'0')}`;
+        db.nextCaseId++;
+        db.cases.push({id:db.cases.length+1,caseId:cid,studentId:sid,riskLevel:document.getElementById('caseRiskLevel').value,status:'active',createdAt:Date.now(),updatedAt:Date.now(),actions:[],followUpNeeded:false});
+        saveDB(db);document.getElementById('caseCreateFeedback').textContent=`✅ ${cid}`;renderAll();
+    });
+    document.getElementById('addCaseActionBtn').addEventListener('click',function(){
+        const db=getDB();
+        const cid=document.getElementById('caseActionSelect').value;
+        let type=document.getElementById('caseActionType').value;
+        if(type==='other'){const custom=document.getElementById('customCaseActionType').value.trim();if(!custom) return alert('عنوان دلخواه.');type=custom;}
+        const desc=document.getElementById('caseActionDesc').value.trim();
+        if(!cid||!desc) return alert('پرونده و توضیحات.');
+        const c=db.cases.find(x=>x.caseId===cid);
+        if(!c) return alert('یافت نشد.');
+        if(!c.actions) c.actions=[];
+        c.actions.push({timestamp:Date.now(),type,description:desc,user:currentSession.name});
+        c.updatedAt=Date.now();
+        if(type==='close') c.status='closed';
+        if(type==='reassessment') c.riskLevel=calculateRisks(c.studentId).level;
+        saveDB(db);
+        document.getElementById('caseActionFeedback').textContent='✅';
+        document.getElementById('caseActionDesc').value='';
+        document.getElementById('customCaseActionType').value='';
+        document.getElementById('customCaseActionWrap').style.display='none';
+        renderAll();
+    });
+    document.getElementById('submitAdminReferralBtn').addEventListener('click',function(){
+        const db=getDB();
+        const sid=parseInt(document.getElementById('adminReferralStudent').value);
+        const pri=document.getElementById('adminReferralPriority').value;
+        const desc=document.getElementById('adminReferralDesc').value.trim();
+        const fb=document.getElementById('adminReferralFeedback');
+        if(!sid||!desc){fb.style.color='#b02a37';fb.textContent='❌ دانش‌آموز و توضیحات.';return;}
+        if(!db.referrals) db.referrals=[];
+        if(!db.nextReferralId) db.nextReferralId=1;
+        db.referrals.push({id:db.nextReferralId++,studentId:sid,priority:pri,description:desc,createdBy:currentSession.name,createdAt:Date.now(),status:'pending',handledBy:null,handledAt:null,handledNote:null});
+        saveDB(db);fb.style.color='#1e7e34';fb.textContent='✅';document.getElementById('adminReferralDesc').value='';renderAll();
+    });
+    document.getElementById('submitTeacherObsBtn').addEventListener('click',function(){
+        const db=getDB();
+        const sid=parseInt(document.getElementById('teacherObsStudent').value);
+        let type=document.getElementById('teacherObsType').value;
+        if(type==='سایر'){type=document.getElementById('customObsType').value.trim();if(!type) return alert('نوع.');}
+        const desc=document.getElementById('teacherObsDesc').value.trim();
+        if(!sid){alert('دانش‌آموز.');return;}
+        if(!desc){alert('توضیحات.');return;}
+        db.observations.push({id:db.observations.length+1,studentId:sid,type,description:desc,source:'teacher',user:currentSession.name,timestamp:Date.now()});
+        saveDB(db);
+        document.getElementById('teacherObsFeedback').textContent='✅';
+        document.getElementById('teacherObsDesc').value='';
+        document.getElementById('customObsType').value='';
+        renderAll();
+    });
+    document.getElementById('submitParentObsBtn').addEventListener('click',function(){
+        const db=getDB();
+        const desc=document.getElementById('parentObservationDesc').value.trim();
+        if(!currentParentChildId){alert('دانش‌آموزی متصل نیست.');return;}
+        if(!desc){alert('توضیحات.');return;}
+        db.observations.push({id:db.observations.length+1,studentId:currentParentChildId,type:'گزارش والدین',description:desc,source:'parent',user:currentSession.name,timestamp:Date.now()});
+        saveDB(db);
+        document.getElementById('parentObsFeedback').textContent='✅';
+        document.getElementById('parentObservationDesc').value='';
+        renderAll();
+    });
+    document.getElementById('outcomeStudentSelect').addEventListener('change',function(){renderOutcomeIndividualReport(parseInt(this.value));});
+    document.getElementById('refreshRiskMap').addEventListener('click',renderRiskMap);
+    document.getElementById('studentGradeLevel').addEventListener('change',function(){
+        const gs=document.getElementById('studentGrade');if(!gs) return;
+        gs.innerHTML='';
+        const opts=this.value==='ابتدایی'?['1','2','3','4','5','6']:['1','2','3'];
+        opts.forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=g;gs.appendChild(o);});
+    });
+    document.getElementById('studentGradeLevel').dispatchEvent(new Event('change'));
+});
+</script>
+</body>
+</html>

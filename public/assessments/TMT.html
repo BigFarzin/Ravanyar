@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون ساخت دنباله (TMT)</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  * { box-sizing: border-box; font-family: Tahoma, Vazir, 'Segoe UI', sans-serif; }
+  body { margin: 0; padding: 20px; background: #f4f6f9; color: #222; }
+  .container { max-width: 1000px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,.08); margin-bottom: 16px; }
+  h1 { color: #1a3a6b; font-size: 22px; margin: 0 0 6px; }
+  h2 { color: #1a3a6b; font-size: 17px; margin-top: 0; }
+  .sub { color: #666; font-size: 13px; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+  label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid #ccd; border-radius: 8px; font-size: 14px; background: #fff; }
+  input:focus { outline: none; border-color: #2563eb; }
+  button { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; transition: .15s; }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-purple { background: #9333ea; color: #fff; }
+  .btn-purple:hover { background: #7e22ce; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .hidden { display: none !important; }
+  .row-actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .instruction-box { background: #eff6ff; border-radius: 10px; padding: 20px; text-align: center; line-height: 1.9; font-size: 15px; }
+  .instruction-box h3 { color: #1a3a6b; margin-top: 0; }
+  .board-wrapper { position: relative; }
+  .status-bar { display: flex; justify-content: space-between; background: #1a3a6b; color: #fff; padding: 10px 16px; border-radius: 10px 10px 0 0; font-size: 14px; font-weight: 600; }
+  .status-bar span { padding: 2px 10px; background: rgba(255,255,255,.12); border-radius: 6px; }
+  svg#board { width: 100%; display: block; background: #fafbfd; border: 1px solid #dde; border-radius: 0 0 10px 10px; touch-action: manipulation; }
+  svg#board circle { transition: fill .15s, stroke .15s; }
+  svg#board g.node { cursor: pointer; }
+  svg#board g.node:hover circle { stroke-width: 3; }
+  .results-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+  .results-table th, .results-table td { padding: 8px 10px; border: 1px solid #e3e8ef; text-align: right; }
+  .results-table th { background: #f0f3f9; color: #1a3a6b; }
+  .results-table tr:nth-child(even) { background: #fafbfd; }
+  .warn { color: #b45309; font-size: 12px; margin-top: 8px; }
+  #reportContainer { background: #fff; padding: 30px; font-family: Tahoma, sans-serif; color: #222; }
+  #reportContainer h1 { color: #1a3a6b; font-size: 22px; border-bottom: 3px solid #2563eb; padding-bottom: 8px; }
+  #reportContainer h2 { color: #1a3a6b; font-size: 16px; margin-top: 20px; }
+  #reportContainer .report-meta { color: #555; font-size: 13px; margin-bottom: 20px; }
+  #reportContainer table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  #reportContainer th, #reportContainer td { padding: 8px 12px; border: 1px solid #cbd5e1; text-align: right; }
+  #reportContainer th { background: #e0e7ff; color: #1e40af; }
+  #reportContainer .interpretation { background: #f0f9ff; border-right: 4px solid #0284c7; padding: 12px 16px; margin-top: 20px; font-size: 13px; line-height: 1.9; }
+  .big-time { font-size: 26px; font-weight: bold; color: #2563eb; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="card">
+    <h1>🧠 آزمون ساخت دنباله (Trail Making Test - TMT)</h1>
+    <p class="sub">سنجش توجه، سرعت پردازش و انعطاف‌پذیری ذهنی — نسخه رایانه‌ای</p>
+  </div>
+
+  <!-- ============ تنظیمات ============ -->
+  <div class="card" id="configPanel">
+    <h2>⚙️ تنظیمات</h2>
+    <div class="grid">
+      <div>
+        <label>شناسه شرکت‌کننده</label>
+        <input type="text" id="participantId" value="P001">
+      </div>
+      <div>
+        <label>تعداد آیتم‌های بخش A</label>
+        <input type="number" id="nPartA" value="25" min="5" max="25">
+      </div>
+      <div>
+        <label>تعداد اعداد در بخش B</label>
+        <input type="number" id="nPartB" value="13" min="3" max="13">
+        <p class="warn" style="margin:4px 0 0;">با n=13، بخش B دارای 25 آیتم (1-A-2-B-…-12-L-13) خواهد بود.</p>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button class="btn-primary" id="startBtn">▶️ شروع آزمون</button>
+      <button class="btn-danger" id="resetBtn">🔄 ریست کامل</button>
+      <button class="btn-success" id="exportExcelBtn" disabled>📥 دانلود اکسل</button>
+      <button class="btn-purple" id="exportPdfBtn" disabled>📄 گزارش PDF</button>
+    </div>
+    <p class="warn">⚠️ داده‌ها فقط در حافظه مرورگر هستند. قبل از ریست یا بستن صفحه، خروجی‌ها را ذخیره کنید.</p>
+  </div>
+
+  <!-- ============ صحنه آزمون ============ -->
+  <div class="card hidden" id="testPanel">
+    <div id="instructionBox" class="instruction-box"></div>
+    <div id="boardWrapper" class="board-wrapper hidden">
+      <div class="status-bar">
+        <span id="partLabel">بخش A</span>
+        <span id="timerDisplay">0.0s</span>
+        <span id="progressDisplay">0 / 25</span>
+      </div>
+      <svg id="board" viewBox="0 0 900 600" preserveAspectRatio="xMidYMid meet">
+        <g id="linesLayer"></g>
+        <g id="circlesLayer"></g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ============ نتایج ============ -->
+  <div class="card hidden" id="resultsPanel">
+    <h2>📊 خلاصه نتایج</h2>
+    <div id="resultsContent"></div>
+    <div class="row-actions">
+      <button class="btn-success" id="exportExcelBtn2">📥 دانلود اکسل</button>
+      <button class="btn-purple" id="exportPdfBtn2">📄 گزارش PDF</button>
+      <button class="btn-danger" id="resetBtn2">🔄 ریست کامل</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- گزارش مخفی برای PDF -->
+<div id="reportContainer" class="hidden"></div>
+
+<script>
+/* ======================== CONFIG & STATE ======================== */
+const CONFIG = {
+  participantId: 'P001',
+  nPartA: 25,
+  nPartB: 13,
+  boardW: 900,
+  boardH: 600,
+  radius: 22,
+  padding: 30,
+  minDistFactor: 1.35,
+};
+
+const state = {
+  running: false,
+  currentPart: null,
+  sequence: [],
+  currentIndex: 0,
+  clicks: [],
+  errors: 0,
+  startTime: 0,
+  awaitingInput: false,
+  boardPositions: [],
+  partAData: null,
+  partBData: null,
+  timerInterval: null,
+};
+
+const $ = id => document.getElementById(id);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+const round = x => isNaN(x) ? NaN : Math.round(x * 100) / 100;
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+
+/* ======================== CONFIG ======================== */
+function readConfig() {
+  CONFIG.participantId = ($('participantId').value || 'P001').trim();
+  CONFIG.nPartA = Math.min(25, Math.max(5, parseInt($('nPartA').value) || 25));
+  CONFIG.nPartB = Math.min(13, Math.max(3, parseInt($('nPartB').value) || 13));
+}
+
+/* ======================== SEQUENCES ======================== */
+function sequenceA(n) {
+  return Array.from({ length: n }, (_, i) => String(i + 1));
+}
+
+function sequenceB(n) {
+  // n=13 => [1,A,2,B,...,12,L,13] (25 items)
+  const seq = [];
+  for (let i = 1; i <= n; i++) {
+    seq.push(String(i));
+    if (i < n) seq.push(String.fromCharCode(64 + i)); // A=65
+  }
+  return seq;
+}
+
+/* ======================== POSITIONS ======================== */
+function generatePositions(n) {
+  const { boardW, boardH, radius, padding, minDistFactor } = CONFIG;
+  const positions = [];
+  const minDist = radius * 2 * minDistFactor;
+  const xMin = padding + radius;
+  const xMax = boardW - padding - radius;
+  const yMin = padding + radius;
+  const yMax = boardH - padding - radius;
+  let attempts = 0;
+  while (positions.length < n && attempts < 20000) {
+    attempts++;
+    const x = xMin + Math.random() * (xMax - xMin);
+    const y = yMin + Math.random() * (yMax - yMin);
+    if (positions.every(p => Math.hypot(p.x - x, p.y - y) >= minDist)) {
+      positions.push({ x, y });
+    }
+  }
+  return shuffle(positions);
+}
+
+/* ======================== BOARD RENDER ======================== */
+function renderBoard() {
+  const linesLayer = $('linesLayer');
+  const circlesLayer = $('circlesLayer');
+  linesLayer.innerHTML = '';
+  circlesLayer.innerHTML = '';
+
+  state.boardPositions.forEach(pos => {
+    const g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'node');
+    g.dataset.label = pos.label;
+
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('cx', pos.x);
+    circle.setAttribute('cy', pos.y);
+    circle.setAttribute('r', CONFIG.radius);
+    circle.setAttribute('fill', '#ffffff');
+    circle.setAttribute('stroke', '#2563eb');
+    circle.setAttribute('stroke-width', '2.5');
+
+    const text = document.createElementNS(SVG_NS, 'text');
+    text.setAttribute('x', pos.x);
+    text.setAttribute('y', pos.y);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('dominant-baseline', 'central');
+    text.setAttribute('font-size', '18');
+    text.setAttribute('font-weight', 'bold');
+    text.setAttribute('fill', '#1a3a6b');
+    text.setAttribute('pointer-events', 'none');
+    text.textContent = pos.label;
+
+    g.appendChild(circle);
+    g.appendChild(text);
+    g.addEventListener('click', () => handleClick(pos));
+    circlesLayer.appendChild(g);
+  });
+}
+
+function findCircleEl(label) {
+  return document.querySelector(`#circlesLayer g[data-label="${CSS.escape(label)}"] circle`);
+}
+
+function markCircle(label, fill, stroke) {
+  const c = findCircleEl(label);
+  if (c) { c.setAttribute('fill', fill); c.setAttribute('stroke', stroke); }
+}
+
+function drawLine(from, to) {
+  const line = document.createElementNS(SVG_NS, 'line');
+  line.setAttribute('x1', from.x);
+  line.setAttribute('y1', from.y);
+  line.setAttribute('x2', to.x);
+  line.setAttribute('y2', to.y);
+  line.setAttribute('stroke', '#16a34a');
+  line.setAttribute('stroke-width', '3');
+  line.setAttribute('stroke-linecap', 'round');
+  $('linesLayer').appendChild(line);
+}
+
+/* ======================== CLICK HANDLING ======================== */
+function handleClick(pos) {
+  if (!state.awaitingInput) return;
+  if (state.currentIndex >= state.sequence.length) return;
+
+  const expected = state.sequence[state.currentIndex];
+  const isCorrect = pos.label === expected;
+  const t = Math.round(performance.now() - state.startTime);
+
+  state.clicks.push({
+    part: state.currentPart,
+    click_number: state.clicks.length + 1,
+    expected,
+    clicked: pos.label,
+    correct: isCorrect ? 1 : 0,
+    time_ms: t,
+    x: Math.round(pos.x),
+    y: Math.round(pos.y),
+  });
+
+  if (isCorrect) {
+    if (state.currentIndex > 0) {
+      const prevLabel = state.sequence[state.currentIndex - 1];
+      const prev = state.boardPositions.find(p => p.label === prevLabel);
+      if (prev) drawLine(prev, pos);
+    }
+    markCircle(pos.label, '#16a34a', '#15803d');
+
+    state.currentIndex++;
+    $('progressDisplay').textContent = `${state.currentIndex} / ${state.sequence.length}`;
+
+    if (state.currentIndex >= state.sequence.length) {
+      state.awaitingInput = false;
+      const durationMs = stopTimer();
+      finishPart(durationMs);
+    }
+  } else {
+    state.errors++;
+    flashRed(pos.label);
+  }
+}
+
+function flashRed(label) {
+  const c = findCircleEl(label);
+  if (!c) return;
+  const original = c.getAttribute('fill');
+  c.setAttribute('fill', '#fecaca');
+  c.setAttribute('stroke', '#dc2626');
+  setTimeout(() => {
+    if (c.getAttribute('fill') === '#fecaca') {
+      c.setAttribute('fill', original);
+      c.setAttribute('stroke', '#2563eb');
+    }
+  }, 300);
+}
+
+/* ======================== TIMER ======================== */
+function startTimer() {
+  state.startTime = performance.now();
+  state.running = true;
+  $('timerDisplay').textContent = '0.0s';
+  state.timerInterval = setInterval(() => {
+    const elapsed = (performance.now() - state.startTime) / 1000;
+    $('timerDisplay').textContent = elapsed.toFixed(1) + 's';
+  }, 100);
+}
+
+function stopTimer() {
+  state.running = false;
+  if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+  return performance.now() - state.startTime;
+}
+
+/* ======================== PART FLOW ======================== */
+function showInstruction(part) {
+  const isA = part === 'A';
+  const title = isA ? 'بخش A: اتصال اعداد' : 'بخش B: تناوب اعداد و حروف';
+  const desc = isA
+    ? `در این بخش، دایره‌هایی حاوی اعداد ۱ تا ${CONFIG.nPartA} به‌صورت پراکنده روی صفحه چیده شده‌اند. باید با کلیک کردن روی دایره‌ها به‌ترتیب صعودی (۱ ← ۲ ← ۳ ← … ← ${CONFIG.nPartA}) آن‌ها را به هم وصل کنید.`
+    : `در این بخش، اعداد و حروف با هم مخلوط شده‌اند. باید به‌صورت متناوب بین اعداد و حروف جابه‌جا شوید: ۱ ← A ← ۲ ← B ← ۳ ← C ← … ← ${CONFIG.nPartB - 1} ← ${String.fromCharCode(64 + CONFIG.nPartB - 1)} ← ${CONFIG.nPartB}.`;
+
+  $('instructionBox').innerHTML = `
+    <h3>${title}</h3>
+    <p>${desc}</p>
+    <p style="color:#555; font-size:13px;">هرچه سریع‌تر و دقیق‌تر عمل کنید. خطاها ثبت می‌شوند اما شما را متوقف نمی‌کنند؛ پس از خطا، دایره صحیح بعدی را پیدا کنید.</p>
+    <p style="margin-top:20px;"><button class="btn-primary" id="beginBtn">شروع ${isA ? 'بخش A' : 'بخش B'}</button></p>
+  `;
+  $('instructionBox').classList.remove('hidden');
+  $('boardWrapper').classList.add('hidden');
+  $('beginBtn').onclick = () => beginPart(part);
+}
+
+function beginPart(part) {
+  state.currentPart = part;
+  state.sequence = part === 'A' ? sequenceA(CONFIG.nPartA) : sequenceB(CONFIG.nPartB);
+  state.currentIndex = 0;
+  state.clicks = [];
+  state.errors = 0;
+  state.awaitingInput = false;
+
+  // تولید موقعیت‌های تصادفی و تخصیص برچسب‌ها
+  const positions = generatePositions(state.sequence.length);
+  state.boardPositions = positions.map((p, i) => ({ ...p, label: state.sequence[i] }));
+
+  renderBoard();
+
+  $('partLabel').textContent = part === 'A' ? 'بخش A' : 'بخش B';
+  $('progressDisplay').textContent = `0 / ${state.sequence.length}`;
+  $('instructionBox').classList.add('hidden');
+  $('boardWrapper').classList.remove('hidden');
+
+  startTimer();
+  state.awaitingInput = true;
+}
+
+function finishPart(durationMs) {
+  const stats = computePartStats(state.clicks, durationMs);
+
+  if (state.currentPart === 'A') {
+    state.partAData = stats;
+    const nextPart = 'B';
+    $('boardWrapper').classList.add('hidden');
+    $('instructionBox').innerHTML = `
+      <h3>✅ بخش A به پایان رسید</h3>
+      <p>زمان تکمیل: <span class="big-time">${stats.completion_time_sec.toFixed(1)} ثانیه</span></p>
+      <p>تعداد خطاها: <b>${stats.errors}</b> &nbsp;|&nbsp; میانگین فاصله بین کلیک‌های صحیح: <b>${isNaN(stats.mean_interval_ms) ? '—' : stats.mean_interval_ms.toFixed(0) + ' ms'}</b></p>
+      <p style="margin-top:20px;"><button class="btn-primary" id="nextPartBtn">ادامه به بخش B</button></p>
+    `;
+    $('instructionBox').classList.remove('hidden');
+    $('nextPartBtn').onclick = () => showInstruction('B');
+  } else {
+    state.partBData = stats;
+    showFinalResults();
+  }
+}
+
+/* ======================== STATS ======================== */
+function computePartStats(clicks, durationMs) {
+  const correctClicks = clicks.filter(c => c.correct === 1);
+  const times = correctClicks.map(c => c.time_ms);
+
+  const intervals = [];
+  for (let i = 1; i < times.length; i++) intervals.push(times[i] - times[i - 1]);
+
+  let pathLength = 0;
+  for (let i = 1; i < correctClicks.length; i++) {
+    pathLength += Math.hypot(
+      correctClicks[i].x - correctClicks[i - 1].x,
+      correctClicks[i].y - correctClicks[i - 1].y
+    );
+  }
+
+  const pauses = intervals.filter(t => t > 2000).length;
+
+  return {
+    completion_time_sec: durationMs / 1000,
+    total_clicks: clicks.length,
+    errors: clicks.filter(c => c.correct === 0).length,
+    first_click_time_ms: correctClicks.length ? correctClicks[0].time_ms : null,
+    mean_interval_ms: mean(intervals),
+    median_interval_ms: median(intervals),
+    path_length_px: Math.round(pathLength),
+    pauses_over_2s: pauses,
+  };
+}
+
+function median(a) {
+  if (!a.length) return NaN;
+  const s = [...a].sort((x, y) => x - y);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+/* ======================== RESULTS ======================== */
+function buildSummaryRow() {
+  const A = state.partAData, B = state.partBData;
+  return {
+    participant_id: CONFIG.participantId,
+    n_partA_items: CONFIG.nPartA,
+    n_partB_items: sequenceB(CONFIG.nPartB).length,
+    partA_completion_time_sec: round(A.completion_time_sec),
+    partA_errors: A.errors,
+    partA_first_click_ms: A.first_click_time_ms,
+    partA_mean_interval_ms: round(A.mean_interval_ms),
+    partA_median_interval_ms: round(A.median_interval_ms),
+    partA_path_length_px: A.path_length_px,
+    partA_pauses_over_2s: A.pauses_over_2s,
+    partB_completion_time_sec: round(B.completion_time_sec),
+    partB_errors: B.errors,
+    partB_first_click_ms: B.first_click_time_ms,
+    partB_mean_interval_ms: round(B.mean_interval_ms),
+    partB_median_interval_ms: round(B.median_interval_ms),
+    partB_path_length_px: B.path_length_px,
+    partB_pauses_over_2s: B.pauses_over_2s,
+    BA_difference_sec: round(B.completion_time_sec - A.completion_time_sec),
+    BA_ratio: A.completion_time_sec > 0 ? round(B.completion_time_sec / A.completion_time_sec) : NaN,
+    total_errors: A.errors + B.errors,
+    date_time: new Date().toISOString(),
+  };
+}
+
+function showFinalResults() {
+  $('boardWrapper').classList.add('hidden');
+  $('instructionBox').classList.add('hidden');
+  $('testPanel').classList.add('hidden');
+
+  const A = state.partAData, B = state.partBData;
+  const s = buildSummaryRow();
+
+  $('resultsContent').innerHTML = `
+    <table class="results-table">
+      <tr><th>شاخص</th><th>بخش A</th><th>بخش B</th><th>تفاوت (B−A)</th></tr>
+      <tr><td>زمان تکمیل (ثانیه)</td><td>${fmt(A.completion_time_sec)}</td><td>${fmt(B.completion_time_sec)}</td><td><b>${fmt(s.BA_difference_sec)}</b></td></tr>
+      <tr><td>تعداد خطاها</td><td>${A.errors}</td><td>${B.errors}</td><td>${B.errors - A.errors}</td></tr>
+      <tr><td>زمان اولین کلیک (ms)</td><td>${fmtInt(A.first_click_time_ms)}</td><td>${fmtInt(B.first_click_time_ms)}</td><td>—</td></tr>
+      <tr><td>میانگین فاصله بین کلیک‌های صحیح (ms)</td><td>${fmtInt(A.mean_interval_ms)}</td><td>${fmtInt(B.mean_interval_ms)}</td><td>—</td></tr>
+      <tr><td>میانه فاصله بین کلیک‌ها (ms)</td><td>${fmtInt(A.median_interval_ms)}</td><td>${fmtInt(B.median_interval_ms)}</td><td>—</td></tr>
+      <tr><td>طول مسیر (px)</td><td>${A.path_length_px}</td><td>${B.path_length_px}</td><td>—</td></tr>
+      <tr><td>تعداد مکث بیش از ۲ ثانیه</td><td>${A.pauses_over_2s}</td><td>${B.pauses_over_2s}</td><td>—</td></tr>
+      <tr><td><b>نسبت B/A</b></td><td colspan="3"><b>${isNaN(s.BA_ratio) ? '—' : s.BA_ratio}</b></td></tr>
+    </table>
+    <p style="font-size:13px; color:#555; line-height:1.9;">
+      <b>راهنمای تفسیر:</b> شاخص کلیدی TMT، تفاوت زمان بخش B منهای بخش A است. هرچه این تفاوت بیشتر باشد، هزینه جابه‌جایی ذهنی بالاتر و انعطاف‌پذیری شناختی ضعیف‌تر است. مقادیر مرجع برای بزرگسالان سالم: زمان A حدود ۲۵ ثانیه، زمان B حدود ۶۰–۷۵ ثانیه، تفاوت B−A حدود ۳۵–۵۰ ثانیه.
+    </p>
+  `;
+
+  $('resultsPanel').classList.remove('hidden');
+  $('exportExcelBtn').disabled = false;
+  $('exportPdfBtn').disabled = false;
+  $('exportExcelBtn2').disabled = false;
+  $('exportPdfBtn2').disabled = false;
+}
+
+function fmt(x) { return isNaN(x) ? '—' : x.toFixed(2); }
+function fmtInt(x) { return (x == null || isNaN(x)) ? '—' : Math.round(x); }
+
+/* ======================== EXCEL EXPORT ======================== */
+function exportExcel() {
+  if (!state.partAData || !state.partBData) { alert('ابتدا آزمون را تکمیل کنید.'); return; }
+
+  const summary = buildSummaryRow();
+  const trialRows = state.clicks.map(c => ({
+    participant_id: CONFIG.participantId,
+    part: c.part,
+    click_number: c.click_number,
+    expected: c.expected,
+    clicked: c.clicked,
+    correct: c.correct,
+    time_ms: c.time_ms,
+    x: c.x,
+    y: c.y,
+  }));
+
+  const readme = [
+    { Variable: 'participant_id',        Description: 'شناسه شرکت‌کننده' },
+    { Variable: 'n_partA_items',         Description: 'تعداد آیتم‌های بخش A' },
+    { Variable: 'n_partB_items',         Description: 'تعداد آیتم‌های بخش B' },
+    { Variable: 'partA_completion_time_sec', Description: 'زمان تکمیل بخش A (ثانیه)' },
+    { Variable: 'partA_errors',          Description: 'تعداد خطاهای بخش A' },
+    { Variable: 'partA_first_click_ms',  Description: 'زمان اولین کلیک صحیح بخش A (ms از شروع)' },
+    { Variable: 'partA_mean_interval_ms', Description: 'میانگین فاصله بین کلیک‌های صحیح بخش A' },
+    { Variable: 'partA_median_interval_ms', Description: 'میانه فاصله بین کلیک‌های صحیح بخش A' },
+    { Variable: 'partA_path_length_px',  Description: 'طول مسیر طی‌شده در بخش A (پیکسل)' },
+    { Variable: 'partA_pauses_over_2s',  Description: 'تعداد مکث‌های بیش از ۲ ثانیه در بخش A' },
+    { Variable: 'partB_completion_time_sec', Description: 'زمان تکمیل بخش B (ثانیه)' },
+    { Variable: 'partB_errors',          Description: 'تعداد خطاهای بخش B' },
+    { Variable: 'partB_first_click_ms',  Description: 'زمان اولین کلیک صحیح بخش B (ms)' },
+    { Variable: 'partB_mean_interval_ms', Description: 'میانگین فاصله بین کلیک‌های صحیح بخش B' },
+    { Variable: 'partB_median_interval_ms', Description: 'میانه فاصله بین کلیک‌های صحیح بخش B' },
+    { Variable: 'partB_path_length_px',  Description: 'طول مسیر طی‌شده در بخش B (پیکسل)' },
+    { Variable: 'partB_pauses_over_2s',  Description: 'تعداد مکث‌های بیش از ۲ ثانیه در بخش B' },
+    { Variable: 'BA_difference_sec',     Description: 'تفاوت زمان بخش B منهای بخش A (ثانیه)' },
+    { Variable: 'BA_ratio',              Description: 'نسبت زمان بخش B به بخش A' },
+    { Variable: 'total_errors',          Description: 'مجموع خطاهای دو بخش' },
+    { Variable: 'date_time',             Description: 'تاریخ و زمان اجرا (ISO)' },
+  ];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([summary]), 'Summary');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(trialRows), 'TrialData');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(readme), 'README');
+
+  const fname = `TMT_${CONFIG.participantId}_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.xlsx`;
+  XLSX.writeFile(wb, fname);
+}
+
+/* ======================== PDF REPORT ======================== */
+function buildReportHTML() {
+  const A = state.partAData, B = state.partBData;
+  const s = buildSummaryRow();
+
+  return `
+    <h1>گزارش آزمون ساخت دنباله (TMT)</h1>
+    <div class="report-meta">
+      شناسه شرکت‌کننده: <b>${CONFIG.participantId}</b> &nbsp;|&nbsp; تاریخ: ${new Date().toLocaleString('fa-IR')}
+    </div>
+
+    <h2>مشخصات آزمون</h2>
+    <table>
+      <tr><th>تعداد آیتم‌های بخش A</th><td>${CONFIG.nPartA}</td></tr>
+      <tr><th>تعداد آیتم‌های بخش B</th><td>${s.n_partB_items}</td></tr>
+      <tr><th>ترتیب بخش B</th><td>1-A-2-B-…-${CONFIG.nPartB - 1}-${String.fromCharCode(64 + CONFIG.nPartB - 1)}-${CONFIG.nPartB}</td></tr>
+    </table>
+
+    <h2>نتایج کمی</h2>
+    <table>
+      <tr>
+        <th>شاخص</th>
+        <th>بخش A</th>
+        <th>بخش B</th>
+        <th>تفاوت (B−A)</th>
+      </tr>
+      <tr><td>زمان تکمیل (ثانیه)</td><td>${fmt(A.completion_time_sec)}</td><td>${fmt(B.completion_time_sec)}</td><td><b>${fmt(s.BA_difference_sec)}</b></td></tr>
+      <tr><td>تعداد خطاها</td><td>${A.errors}</td><td>${B.errors}</td><td>${B.errors - A.errors}</td></tr>
+      <tr><td>زمان اولین کلیک (ms)</td><td>${fmtInt(A.first_click_time_ms)}</td><td>${fmtInt(B.first_click_time_ms)}</td><td>—</td></tr>
+      <tr><td>میانگین فاصله بین کلیک‌ها (ms)</td><td>${fmtInt(A.mean_interval_ms)}</td><td>${fmtInt(B.mean_interval_ms)}</td><td>—</td></tr>
+      <tr><td>میانه فاصله بین کلیک‌ها (ms)</td><td>${fmtInt(A.median_interval_ms)}</td><td>${fmtInt(B.median_interval_ms)}</td><td>—</td></tr>
+      <tr><td>طول مسیر (px)</td><td>${A.path_length_px}</td><td>${B.path_length_px}</td><td>—</td></tr>
+      <tr><td>مکث‌های بیش از ۲ ثانیه</td><td>${A.pauses_over_2s}</td><td>${B.pauses_over_2s}</td><td>—</td></tr>
+      <tr><td>نسبت B/A</td><td colspan="3"><b>${isNaN(s.BA_ratio) ? '—' : s.BA_ratio}</b></td></tr>
+    </table>
+
+    <h2>تفسیر</h2>
+    <div class="interpretation">
+      <p><b>شاخص کلیدی:</b> تفاوت زمان بخش B منهای بخش A = <b>${fmt(s.BA_difference_sec)} ثانیه</b></p>
+      <p><b>مقادیر مرجع برای بزرگسالان سالم:</b></p>
+      <ul style="margin: 4px 0; padding-right: 20px;">
+        <li>زمان بخش A: حدود ۲۵ ثانیه</li>
+        <li>زمان بخش B: حدود ۶۰ تا ۷۵ ثانیه</li>
+        <li>تفاوت B−A: حدود ۳۵ تا ۵۰ ثانیه</li>
+      </ul>
+      <p>تفاوت بیشتر از مقادیر مرجع، نشان‌دهنده هزینه بالای جابه‌جایی ذهنی (set-shifting) و ضعف در انعطاف‌پذیری شناختی است. خطاهای زیاد در بخش B نیز می‌تواند نشانه ضعف حافظه کاری و کنترل اجرایی باشد.</p>
+    </div>
+  `;
+}
+
+async function exportPDF() {
+  if (!state.partAData || !state.partBData) { alert('ابتدا آزمون را تکمیل کنید.'); return; }
+
+  const container = $('reportContainer');
+  container.innerHTML = buildReportHTML();
+  container.style.cssText = 'position: fixed; left: -10000px; top: 0; width: 800px; padding: 30px; background: #fff; z-index: -1;';
+  container.classList.remove('hidden');
+
+  await new Promise(r => setTimeout(r, 200));
+
+  try {
+    const canvas = await html2canvas(container, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    const imgData = canvas.toDataURL('image/png');
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+    const pdfW = pdf.internal.pageSize.getWidth();
+    const pdfH = pdf.internal.pageSize.getHeight();
+    const imgH = (canvas.height * pdfW) / canvas.width;
+
+    let heightLeft = imgH;
+    let position = 0;
+
+    pdf.addImage(imgData, 'PNG', 0, position, pdfW, imgH);
+    heightLeft -= pdfH;
+
+    while (heightLeft > 0) {
+      position -= pdfH;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, pdfW, imgH);
+      heightLeft -= pdfH;
+    }
+
+    const fname = `TMT_report_${CONFIG.participantId}_${new Date().toISOString().slice(0, 10)}.pdf`;
+    pdf.save(fname);
+  } catch (err) {
+    alert('خطا در تولید PDF: ' + err.message);
+  } finally {
+    container.classList.add('hidden');
+    container.innerHTML = '';
+    container.style.cssText = '';
+  }
+}
+
+/* ======================== FLOW CONTROL ======================== */
+function startTest() {
+  readConfig();
+  state.partAData = null;
+  state.partBData = null;
+  state.clicks = [];
+
+  $('configPanel').querySelectorAll('input, select').forEach(el => el.disabled = true);
+  $('startBtn').disabled = true;
+  $('resetBtn').disabled = false;
+  $('exportExcelBtn').disabled = true;
+  $('exportPdfBtn').disabled = true;
+
+  $('resultsPanel').classList.add('hidden');
+  $('testPanel').classList.remove('hidden');
+
+  showInstruction('A');
+}
+
+/* ======================== RESET (FULL RELOAD) ======================== */
+function resetAll() {
+  location.reload();
+}
+
+/* ======================== EVENT BINDING ======================== */
+$('startBtn').addEventListener('click', startTest);
+$('resetBtn').addEventListener('click', resetAll);
+$('resetBtn2').addEventListener('click', resetAll);
+$('exportExcelBtn').addEventListener('click', exportExcel);
+$('exportPdfBtn').addEventListener('click', exportPDF);
+$('exportExcelBtn2').addEventListener('click', exportExcel);
+$('exportPdfBtn2').addEventListener('click', exportPDF);
+</script>
+</body>
+</html>

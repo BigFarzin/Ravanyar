@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>آزمون برو/نرو</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, 'Vazir', sans-serif;
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e2ef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 28px 32px 32px 32px;
+            max-width: 620px;
+            width: 100%;
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: all 0.2s;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.5px;
+        }
+        .header span {
+            font-size: 2rem;
+        }
+
+        .info-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 15px;
+            background: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .info-form .field {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex: 1 0 auto;
+            min-width: 120px;
+        }
+        .info-form label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #475569;
+            white-space: nowrap;
+        }
+        .info-form input {
+            border: 1px solid #d1d9e6;
+            border-radius: 12px;
+            padding: 5px 10px;
+            font-size: 0.85rem;
+            background: white;
+            width: 100%;
+            min-width: 60px;
+            outline: none;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .info-form input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .guide {
+            background: #f1f5f9;
+            border-radius: 18px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 20px;
+            font-size: 0.85rem;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+        .guide-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .guide-item .dot {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+            border: 2px solid #cbd5e1;
+        }
+        .dot.green {
+            background: #22c55e;
+            border-radius: 50%;
+        }
+        .dot.red {
+            background: #ef4444;
+            border-radius: 4px;
+        }
+        .guide-item kbd {
+            background: #1e293b;
+            color: white;
+            padding: 0 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            line-height: 1.7;
+        }
+        .guide-sub {
+            font-size: 0.7rem;
+            color: #64748b;
+        }
+
+        #stimulus {
+            width: 170px;
+            height: 170px;
+            margin: 4px auto 10px auto;
+            transition: opacity 0.3s ease, transform 0.3s ease, border-radius 0.3s ease;
+            border: 4px solid #cbd5e1;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            background: #e2e8f0;
+            border-radius: 30px;
+            opacity: 0.4;
+            transform: scale(0.95);
+        }
+        #stimulus.go {
+            background: #22c55e;
+            border-radius: 50%;
+            border-color: #16a34a;
+            opacity: 1;
+            transform: scale(1);
+        }
+        #stimulus.nogo {
+            background: #ef4444;
+            border-radius: 8px;
+            border-color: #dc2626;
+            opacity: 1;
+            transform: scale(1);
+        }
+        #stimulus.entering {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        #feedback {
+            display: none;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #475569;
+            background: #f8fafc;
+            padding: 6px 16px;
+            border-radius: 30px;
+            margin-bottom: 14px;
+        }
+        .info-row span {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        .btn-group button {
+            background: white;
+            border: 1px solid #d1d9e6;
+            color: #1e293b;
+            padding: 9px 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1 0 auto;
+            min-width: 80px;
+        }
+        .btn-group button:hover:not(:disabled) {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+            transform: scale(1.02);
+        }
+        .btn-group button.primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+        }
+        .btn-group button.primary:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+        .btn-group button.success {
+            background: #16a34a;
+            border-color: #16a34a;
+            color: white;
+        }
+        .btn-group button.success:hover:not(:disabled) {
+            background: #15803d;
+        }
+        .btn-group button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        #status {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-align: center;
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 30px;
+            margin-top: 2px;
+        }
+        .footer-hint {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-align: center;
+            margin-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+        .footer-hint kbd {
+            background: #e2e8f0;
+            padding: 0 8px;
+            border-radius: 4px;
+            color: #1e293b;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 500px) {
+            .card { padding: 18px; }
+            .header h1 { font-size: 1.3rem; }
+            #stimulus { width: 130px; height: 130px; }
+            .guide { font-size: 0.7rem; gap: 4px 10px; }
+            .btn-group button { font-size: 0.75rem; padding: 7px 12px; min-width: 60px; }
+            .info-form .field { min-width: 80px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="header">
+        <span>🧠</span>
+        <h1>آزمون برو / نرو</h1>
+    </div>
+
+    <div class="info-form">
+        <div class="field">
+            <label>نام مراجع:</label>
+            <input type="text" id="firstName" placeholder="علی" value="علی">
+        </div>
+        <div class="field">
+            <label>نام خانوادگی:</label>
+            <input type="text" id="lastName" placeholder="احمدی" value="احمدی">
+        </div>
+        <div class="field">
+            <label>روان‌شناس:</label>
+            <input type="text" id="psychologist" placeholder="دکتر صادقی" value="دکتر صادقی">
+        </div>
+    </div>
+
+    <div class="guide">
+        <span class="guide-item">
+            <span class="dot green"></span>
+            <span><strong>برو</strong> <kbd>Space</kbd></span>
+        </span>
+        <span class="guide-item">
+            <span class="dot red"></span>
+            <span><strong>نرو</strong> <span class="guide-sub">(کلید نزن)</span></span>
+        </span>
+        <span class="guide-item" style="font-size:0.75rem; color:#475569;">
+            ⏱ ۲ ثانیه فرصت
+        </span>
+    </div>
+
+    <div id="stimulus"></div>
+    <div id="feedback"></div>
+
+    <div class="info-row">
+        <span>کوشش: <span id="trialCount">۰</span> / <span id="totalTrials">۴۰</span></span>
+        <span>⏱ <span id="rtDisplay">--</span> ms</span>
+    </div>
+
+    <div class="btn-group">
+        <button id="startBtn" class="primary">▶ شروع</button>
+        <button id="responseBtn" disabled>✅ پاسخ (Space)</button>
+        <button id="downloadBtn" class="success" disabled>⬇ دانلود اکسل</button>
+    </div>
+
+    <div id="status">برای شروع، دکمه «شروع» را بزنید.</div>
+    <div class="footer-hint">
+        <kbd>Space</kbd>  یا کلیک روی دکمه «پاسخ»
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ============================================
+        //  تنظیمات
+        // ============================================
+        const TOTAL_TRIALS = 40;
+        const GO_PROB = 0.70;
+        const RESPONSE_WIN = 2000;
+
+        // ============================================
+        //  عناصر DOM
+        // ============================================
+        const stim = document.getElementById('stimulus');
+        const trialCount = document.getElementById('trialCount');
+        const totalTrials = document.getElementById('totalTrials');
+        const rtDisplay = document.getElementById('rtDisplay');
+        const statusDiv = document.getElementById('status');
+        const startBtn = document.getElementById('startBtn');
+        const respBtn = document.getElementById('responseBtn');
+        const downBtn = document.getElementById('downloadBtn');
+
+        const firstNameInp = document.getElementById('firstName');
+        const lastNameInp = document.getElementById('lastName');
+        const psychologistInp = document.getElementById('psychologist');
+
+        totalTrials.textContent = TOTAL_TRIALS;
+
+        // ============================================
+        //  متغیرهای وضعیت
+        // ============================================
+        let trials = [];
+        let currentIdx = 0;
+        let running = false;
+        let canRespond = false;
+        let timerId = null;
+        let results = [];
+        let trialStart = 0;
+
+        // ============================================
+        //  توابع اصلی
+        // ============================================
+
+        function generateTrials() {
+            const arr = [];
+            for (let i = 0; i < TOTAL_TRIALS; i++) {
+                const isGo = Math.random() < GO_PROB;
+                arr.push({
+                    type: isGo ? 'go' : 'nogo',
+                    responded: false,
+                    rt: null,
+                    accuracy: null,
+                    timestamp: null
+                });
+            }
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showTrial(index) {
+            if (index >= trials.length) {
+                endTest();
+                return;
+            }
+
+            const t = trials[index];
+
+            stim.className = 'entering';
+            canRespond = false;
+            if (timerId) clearTimeout(timerId);
+
+            setTimeout(() => {
+                stim.className = t.type;
+                canRespond = true;
+                trialStart = performance.now();
+
+                timerId = setTimeout(() => {
+                    if (canRespond) {
+                        handleNoResponse();
+                    }
+                }, RESPONSE_WIN);
+
+            }, 50);
+
+            trialCount.textContent = index + 1;
+            rtDisplay.textContent = '--';
+            statusDiv.textContent = `کوشش ${index + 1} از ${TOTAL_TRIALS}`;
+        }
+
+        function handleResponse() {
+            if (!running || !canRespond) return;
+
+            const t = trials[currentIdx];
+            const now = performance.now();
+            const rt = Math.round(now - trialStart);
+
+            t.responded = true;
+            t.rt = rt;
+            t.timestamp = new Date().toISOString();
+            t.accuracy = (t.type === 'go');
+
+            rtDisplay.textContent = rt + ' ms';
+            canRespond = false;
+            if (timerId) clearTimeout(timerId);
+
+            results.push(t);
+
+            setTimeout(() => {
+                currentIdx++;
+                showTrial(currentIdx);
+            }, 650);
+        }
+
+        function handleNoResponse() {
+            if (!running || !canRespond) return;
+
+            const t = trials[currentIdx];
+            t.responded = false;
+            t.rt = null;
+            t.timestamp = new Date().toISOString();
+            t.accuracy = (t.type === 'nogo');
+
+            rtDisplay.textContent = 'وقت‌گذشت';
+            canRespond = false;
+            if (timerId) clearTimeout(timerId);
+
+            results.push(t);
+
+            setTimeout(() => {
+                currentIdx++;
+                showTrial(currentIdx);
+            }, 650);
+        }
+
+        function startTest() {
+            const lastName = lastNameInp.value.trim();
+            if (!lastName) {
+                alert('لطفاً نام خانوادگی مراجع را وارد کنید.');
+                lastNameInp.focus();
+                return;
+            }
+
+            if (running) return;
+
+            results = [];
+            currentIdx = 0;
+            running = true;
+            canRespond = false;
+            if (timerId) clearTimeout(timerId);
+
+            startBtn.disabled = true;
+            respBtn.disabled = false;
+            downBtn.disabled = true;
+            statusDiv.textContent = '⏳ در حال اجرا...';
+            stim.className = 'entering';
+            stim.style.opacity = '0.4';
+
+            trials = generateTrials();
+
+            setTimeout(() => {
+                showTrial(0);
+            }, 500);
+        }
+
+        function endTest() {
+            running = false;
+            canRespond = false;
+            if (timerId) clearTimeout(timerId);
+
+            stim.className = '';
+            stim.style.opacity = '0.4';
+            statusDiv.textContent = 'آزمون به پایان رسید. دکمه دانلود فعال شد.';
+
+            startBtn.disabled = false;
+            respBtn.disabled = true;
+            downBtn.disabled = false;
+        }
+
+        // ============================================
+        //  خروجی CSV با ۶ ستون (ستون دوم = نوع محرک)
+        // ============================================
+        function downloadCSV() {
+            if (results.length !== TOTAL_TRIALS) {
+                alert('داده‌های آزمون کامل نیست. لطفاً دوباره آزمون را اجرا کنید.');
+                return;
+            }
+
+            const lastName = lastNameInp.value.trim() || 'مراجع';
+            const firstName = firstNameInp.value.trim() || 'بدون نام';
+            const psychologist = psychologistInp.value.trim() || 'نامشخص';
+
+            // محاسبات آماری
+            const correctRTs = results.filter(t => t.accuracy === true && t.rt !== null).map(t => t.rt);
+            const avgRT = correctRTs.length > 0 ? Math.round(correctRTs.reduce((a, b) => a + b, 0) / correctRTs.length) : 0;
+
+            const totalCorrect = results.filter(t => t.accuracy === true).length;
+            const totalOmission = results.filter(t => t.type === 'go' && !t.responded).length;
+            const totalCommission = results.filter(t => t.type === 'nogo' && t.responded).length;
+
+            // هدرهای ۶ ستونی
+            const headers = [
+                'شماره کوشش',
+                'نوع محرک (برو/نرو)',
+                'زمان واکنش (ms)',
+                'پاسخ درست',
+                'خطای حذف',
+                'خطای ارتکاب'
+            ];
+
+            const rows = [];
+            rows.push(headers.join(';'));
+
+            results.forEach((t, idx) => {
+                const col1 = idx + 1;
+                const col2 = t.type === 'go' ? 'برو' : 'نرو';
+                const col3 = t.rt !== null ? t.rt : '';
+                const col4 = t.accuracy === true ? 1 : 0;
+                const omission = (t.type === 'go' && !t.responded) ? 1 : 0;
+                const commission = (t.type === 'nogo' && t.responded) ? 1 : 0;
+                rows.push(`${col1};${col2};${col3};${col4};${omission};${commission}`);
+            });
+
+            // ردیف‌های آماری (با خالی موندن ستون‌های غیرمرتبط)
+            rows.push('');
+            rows.push(`میانگین زمان واکنش (فقط پاسخ‌های صحیح);;${avgRT};;;`);
+            rows.push(`جمع پاسخ صحیح;;${totalCorrect};;;`);
+            rows.push(`جمع خطای حذف;;${totalOmission};;;`);
+            rows.push(`جمع خطای ارتکاب;;${totalCommission};;;`);
+
+            // متادیتا
+            rows.push('');
+            rows.push(`نام مراجع;${firstName} ${lastName};;;;`);
+            rows.push(`روان‌شناس;${psychologist};;;;`);
+            rows.push(`تاریخ اجرا;${new Date().toLocaleDateString('fa-IR')};;;;`);
+
+            const csvString = rows.join('\n');
+            const blob = new Blob(['\uFEFF' + csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.href = url;
+            link.download = `${lastName}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================
+        //  رویدادها
+        // ============================================
+        startBtn.addEventListener('click', startTest);
+        respBtn.addEventListener('click', handleResponse);
+        downBtn.addEventListener('click', downloadCSV);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                handleResponse();
+            }
+        });
+
+        // وضعیت اولیه
+        stim.className = '';
+        stim.style.opacity = '0.4';
+        respBtn.disabled = true;
+        downBtn.disabled = true;
+    })();
+</script>
+</body>
+</html>

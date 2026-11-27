@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>آزمون N-Back فارسی</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --card:#ffffff; --accent:#0284c7; --accent2:#16a34a;
+    --danger:#dc2626; --text:#0f172a; --muted:#64748b; --border:#cbd5e1;
+  }
+  *{box-sizing:border-box; font-family:"Vazirmatn","Tahoma","Segoe UI",sans-serif;}
+  body{
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    display:flex; justify-content:center; align-items:flex-start; padding:24px;
+  }
+  .app{width:100%; max-width:900px;}
+  h1{text-align:center; font-size:1.6rem; margin:0 0 4px; color:#0c4a6e;}
+  .subtitle{text-align:center; color:var(--muted); font-size:.9rem; margin-bottom:20px;}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:20px; margin-bottom:16px; box-shadow:0 6px 20px rgba(15,23,42,.08);
+  }
+  .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px;}
+  label{display:block; font-size:.85rem; color:var(--muted); margin-bottom:6px;}
+  input[type=number], select, input[type=text]{
+    width:100%; padding:10px; border-radius:10px; border:1px solid var(--border);
+    background:#f8fafc; color:var(--text); font-size:1rem;
+  }
+  input:focus, select:focus{outline:2px solid var(--accent);}
+  .btn{
+    border:none; border-radius:12px; padding:12px 20px; font-size:1rem;
+    cursor:pointer; font-weight:600; transition:.15s; color:#fff;
+    background:var(--accent);
+  }
+  .btn:hover:not(:disabled){transform:translateY(-1px); filter:brightness(1.08);}
+  .btn:disabled{opacity:.4; cursor:not-allowed; transform:none;}
+  .btn.green{background:var(--accent2);}
+  .btn.red{background:var(--danger);}
+  .btn.gray{background:#64748b;}
+  .controls{display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:16px;}
+
+  #testArea{text-align:center;}
+  .status-bar{
+    display:flex; justify-content:space-between; font-size:.9rem;
+    color:var(--muted); margin-bottom:16px;
+  }
+  .status-bar b{color:var(--accent); font-size:1.05rem;}
+  .stimulus-box{
+    height:220px; display:flex; align-items:center; justify-content:center;
+    background:#e0f2fe; border:2px solid var(--accent); border-radius:16px;
+    margin-bottom:18px; position:relative;
+  }
+  #stimulus{
+    font-size:5rem; font-weight:800; color:#0c4a6e;
+    user-select:none; min-width:120px;
+  }
+  #stimulus.flash{animation:pop .18s ease-out;}
+  @keyframes pop{from{transform:scale(.6); opacity:.4;} to{transform:scale(1); opacity:1;}}
+
+  .answer-area{display:flex; gap:14px; justify-content:center;}
+  .answer-area .btn{font-size:1.15rem; padding:16px 42px;}
+  .answer-area .btn:disabled{opacity:.35;}
+
+  .msg{min-height:24px; color:var(--muted); font-size:.9rem; margin-top:10px; text-align:center;}
+
+  table{width:100%; border-collapse:collapse; font-size:.9rem;}
+  th,td{padding:9px 10px; border-bottom:1px solid var(--border); text-align:center;}
+  th{color:var(--accent); font-weight:600; background:#f8fafc;}
+  td:first-child, th:first-child{text-align:right;}
+  .hidden{display:none;}
+  .big-num{color:var(--accent2); font-weight:800;}
+
+  .progress-bar{
+    height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden; margin-bottom:14px;
+  }
+  .progress-bar > div{height:100%; background:var(--accent); width:0%; transition:width .25s;}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🧠 آزمون حافظه کاری N-Back</h1>
+  <p class="subtitle">آیا محرک فعلی با محرک <b>n مرحله قبل</b> یکسان است؟</p>
+
+  <!-- تنظیمات -->
+  <div class="card" id="settingsCard">
+    <div class="grid">
+      <div>
+        <label>سطح n (چند مرحله قبل؟)</label>
+        <input type="number" id="nLevel" value="2" min="1" max="5">
+      </div>
+      <div>
+        <label>تعداد کل محرک‌ها</label>
+        <input type="number" id="totalTrials" value="20" min="5" max="100">
+      </div>
+      <div>
+        <label>زمان نمایش هر محرک (ms)</label>
+        <input type="number" id="stimDuration" value="1500" min="400" max="5000" step="100">
+      </div>
+      <div>
+        <label>فاصله بین محرک‌ها (ms)</label>
+        <input type="number" id="gapDuration" value="700" min="200" max="3000" step="100">
+      </div>
+      <div>
+        <label>درصد محرک‌های هدف</label>
+        <select id="targetRatio">
+          <option value="0.2">۲۰٪</option>
+          <option value="0.3" selected>۳۰٪ (پیشنهادی)</option>
+          <option value="0.4">۴۰٪</option>
+        </select>
+      </div>
+      <div>
+        <label>نام آزمون‌دهنده (اختیاری)</label>
+        <input type="text" id="userName" placeholder="مثلاً: علی">
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn green" id="startBtn">▶ شروع آزمون</button>
+      <button class="btn gray" id="resetBtn">↺ ریست</button>
+    </div>
+    <div class="msg" id="settingsMsg"></div>
+  </div>
+
+  <!-- اجرای آزمون -->
+  <div class="card hidden" id="testCard">
+    <div class="progress-bar"><div id="progressFill"></div></div>
+    <div class="status-bar">
+      <span>محرک: <b id="trialCounter">0 / 0</b></span>
+      <span>سطح: <b id="nDisplay">-</b>-back</span>
+      <span>امتیاز: <b id="scoreDisplay">0</b></span>
+    </div>
+    <div class="stimulus-box"><div id="stimulus">؟</div></div>
+    <div class="answer-area">
+      <button class="btn green" id="yesBtn" disabled>✔ بله (تطابق)</button>
+      <button class="btn red" id="noBtn" disabled>✘ خیر</button>
+    </div>
+    <div class="msg" id="testMsg">آماده باشید...</div>
+    <div class="controls">
+      <button class="btn gray" id="stopBtn">■ توقف و پایان</button>
+    </div>
+  </div>
+
+  <!-- نتایج -->
+  <div class="card hidden" id="resultCard">
+    <h2 style="margin-top:0; font-size:1.2rem;">📊 نتایج آزمون</h2>
+    <div style="overflow-x:auto;">
+      <table id="resultTable">
+        <thead><tr></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="msg" id="resultMsg"></div>
+    <div class="controls">
+      <button class="btn green" id="downloadBtn">⬇ دانلود فایل اکسل (CSV)</button>
+      <button class="btn gray" id="restartBtn">↺ آزمون جدید</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- ابزار ---------- */
+const LETTERS = "بپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی".split("");
+const $ = id => document.getElementById(id);
+
+/* ---------- State ---------- */
+let S = null;
+
+function makeState(){
+  return {
+    n:2, total:20, stimDur:1500, gapDur:700, ratio:0.3, userName:"",
+    seq:[], isTarget:[], trial:-1,
+    phase:"idle",
+    timers:[],
+    records:[],
+    respondedThisTrial:false,
+    trialStart:0,
+    answeredCount:0,
+    correctCount:0
+  };
+}
+
+function clearAllTimers(){
+  if(S){ S.timers.forEach(t => clearTimeout(t)); S.timers = []; }
+}
+
+/* ---------- ساخت دنباله ---------- */
+function buildSequence(n, total, ratio){
+  const seq = [], isT = [];
+  const numTargets = Math.max(1, Math.round(total * ratio));
+  const candidates = [];
+  for(let i = n; i < total; i++) candidates.push(i);
+  for(let i = candidates.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+  }
+  const targetPos = new Set(candidates.slice(0, Math.min(numTargets, candidates.length)));
+
+  for(let i = 0; i < total; i++){
+    let letter;
+    if(targetPos.has(i)){
+      letter = seq[i - n];
+      isT.push(true);
+    } else {
+      let tries = 0;
+      do{
+        letter = LETTERS[Math.floor(Math.random() * LETTERS.length)];
+        tries++;
+      } while(tries < 30 && i >= n && letter === seq[i - n]);
+      isT.push(false);
+    }
+    seq.push(letter);
+  }
+  return { seq, isT };
+}
+
+/* ---------- شروع ---------- */
+function startTest(){
+  const n = parseInt($("nLevel").value, 10);
+  const total = parseInt($("totalTrials").value, 10);
+  const stimDur = parseInt($("stimDuration").value, 10);
+  const gapDur = parseInt($("gapDuration").value, 10);
+  const ratio = parseFloat($("targetRatio").value);
+  const userName = $("userName").value.trim();
+
+  if(!Number.isFinite(n) || n < 1 || n > 5) return showSettingsMsg("سطح n باید بین ۱ تا ۵ باشد.", true);
+  if(!Number.isFinite(total) || total < n + 2) return showSettingsMsg("تعداد محرک‌ها باید حداقل n+۲ باشد.", true);
+  if(!Number.isFinite(stimDur) || stimDur < 400) return showSettingsMsg("زمان نمایش حداقل ۴۰۰ms باشد.", true);
+
+  clearAllTimers();
+  S = makeState();
+  S.n = n; S.total = total; S.stimDur = stimDur; S.gapDur = gapDur;
+  S.ratio = ratio; S.userName = userName;
+
+  const { seq, isT } = buildSequence(n, total, ratio);
+  S.seq = seq; S.isTarget = isT;
+  S.records = seq.map((letter, i) => ({
+    index: i + 1, letter, isTarget: isT[i],
+    responded: false, response: null, correct: null, rt: null
+  }));
+
+  $("settingsCard").classList.add("hidden");
+  $("resultCard").classList.add("hidden");
+  $("testCard").classList.remove("hidden");
+  $("nDisplay").textContent = n;
+  $("trialCounter").textContent = "0 / " + total;
+  $("scoreDisplay").textContent = "0";
+  $("progressFill").style.width = "0%";
+  $("stimulus").textContent = "…";
+  $("testMsg").textContent = "آماده باشید...";
+  $("yesBtn").disabled = true;
+  $("noBtn").disabled = true;
+
+  S.phase = "running";
+  const t = setTimeout(() => nextTrial(), 800);
+  S.timers.push(t);
+}
+
+/* ---------- محرک بعدی ---------- */
+function nextTrial(){
+  if(!S || S.phase !== "running") return;
+
+  S.trial++;
+  if(S.trial >= S.total){
+    finishTest();
+    return;
+  }
+
+  const idx = S.trial;
+  const letter = S.seq[idx];
+  S.respondedThisTrial = false;
+  S.trialStart = performance.now();
+
+  $("trialCounter").textContent = (idx + 1) + " / " + S.total;
+  $("progressFill").style.width = ((idx) / S.total * 100).toFixed(1) + "%";
+
+  const stim = $("stimulus");
+  stim.textContent = letter;
+  stim.classList.remove("flash");
+  void stim.offsetWidth;
+  stim.classList.add("flash");
+
+  $("testMsg").textContent = "آیا با " + S.n + " مرحله قبل یکسان است؟";
+  $("yesBtn").disabled = false;
+  $("noBtn").disabled = false;
+
+  const tShow = setTimeout(() => {
+    if(!S || S.phase !== "running") return;
+
+    if(!S.respondedThisTrial){
+      const rec = S.records[idx];
+      rec.responded = false;
+      rec.response = "خیر (بدون پاسخ)";
+      rec.correct = (rec.isTarget === false);
+      rec.rt = null;
+      S.answeredCount++;
+      if(rec.correct) S.correctCount++;
+      $("scoreDisplay").textContent = S.correctCount;
+    }
+
+    stim.textContent = "";
+    $("yesBtn").disabled = true;
+    $("noBtn").disabled = true;
+    $("testMsg").textContent = "…";
+
+    const tGap = setTimeout(() => nextTrial(), S.gapDur);
+    S.timers.push(tGap);
+  }, S.stimDur);
+  S.timers.push(tShow);
+}
+
+/* ---------- ثبت پاسخ ---------- */
+function answer(isYes){
+  if(!S || S.phase !== "running" || S.respondedThisTrial) return;
+  if(S.trial < 0 || S.trial >= S.total) return;
+
+  const rec = S.records[S.trial];
+  const rt = Math.round(performance.now() - S.trialStart);
+
+  rec.responded = true;
+  rec.response = isYes ? "بله" : "خیر";
+  rec.correct = (isYes === rec.isTarget);
+  rec.rt = rt;
+
+  S.respondedThisTrial = true;
+  S.answeredCount++;
+  if(rec.correct) S.correctCount++;
+  $("scoreDisplay").textContent = S.correctCount;
+  $("testMsg").textContent = rec.correct ? "✔ درست" : "✘ اشتباه";
+  $("yesBtn").disabled = true;
+  $("noBtn").disabled = true;
+}
+
+/* ---------- پایان ---------- */
+function finishTest(){
+  if(!S) return;
+  clearAllTimers();
+  S.phase = "done";
+
+  $("yesBtn").disabled = true;
+  $("noBtn").disabled = true;
+  $("progressFill").style.width = "100%";
+
+  const recs = S.records.filter(r => r.index <= S.trial + 1);
+  const total = recs.length;
+  const numTargets = recs.filter(r => r.isTarget).length;
+  const numNonTargets = total - numTargets;
+  const hits = recs.filter(r => r.isTarget && r.response === "بله").length;
+  const misses = recs.filter(r => r.isTarget && r.response !== "بله").length;
+  const falseAlarms = recs.filter(r => !r.isTarget && r.response === "بله").length;
+  const correctRej = recs.filter(r => !r.isTarget && r.response !== "بله").length;
+  const correct = hits + correctRej;
+  const accuracy = total ? (correct / total) * 100 : 0;
+
+  const rts = recs.filter(r => r.correct === true && r.rt != null).map(r => r.rt);
+  const meanRT = rts.length ? Math.round(rts.reduce((a,b)=>a+b,0) / rts.length) : "";
+  const minRT = rts.length ? Math.min(...rts) : "";
+  const maxRT = rts.length ? Math.max(...rts) : "";
+
+  const hr = (hits + 0.5) / (numTargets + 1);
+  const fr = (falseAlarms + 0.5) / (numNonTargets + 1);
+  const z = p => {
+    if(p <= 0) return -6; if(p >= 1) return 6;
+    const a=[-3.969683028665376e+01,2.209460984245205e+02,-2.759285104469687e+02,1.383577518672690e+02,-3.066479806614716e+01,2.506628277459239e+00];
+    const b=[-5.447609879822406e+01,1.615858368580409e+02,-1.556989798598866e+02,6.680131188771972e+01,-1.328068155288572e+01];
+    const c=[-7.784894002430293e-03,-3.223964580411365e-01,-2.400758277161838e+00,-2.549732539343734e+00,4.374664141464968e+00,2.938163982698783e+00];
+    const d=[7.784695709041462e-03,3.224671290700398e-01,2.445134137142996e+00,3.754408661907416e+00];
+    const pl=0.02425, ph=1-pl;
+    let q,r;
+    if(p<pl){
+      q=Math.sqrt(-2*Math.log(p));
+      return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    } else if(p<=ph){
+      q=p-0.5; r=q*q;
+      return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q/(((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+    } else {
+      q=Math.sqrt(-2*Math.log(1-p));
+      return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5])/((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+    }
+  };
+  const dPrime = +(z(hr) - z(fr)).toFixed(2);
+  const criterion = +(-0.5 * (z(hr) + z(fr))).toFixed(2);
+
+  const headers = [
+    "نام آزمون‌دهنده","سطح n","تعداد کل محرک‌ها","تعداد هدف","تعداد غیرهدف",
+    "Hits","Misses","False Alarms","Correct Rejections",
+    "صحت کل (٪)","میانگین RT (ms)","کمینه RT (ms)","بیشینه RT (ms)",
+    "d′","C","تاریخ و زمان"
+  ];
+  const values = [
+    S.userName || "—", S.n, total, numTargets, numNonTargets,
+    hits, misses, falseAlarms, correctRej,
+    accuracy.toFixed(1), meanRT, minRT, maxRT,
+    dPrime, criterion, new Date().toLocaleString("fa-IR")
+  ];
+
+  const thead = $("resultTable").querySelector("thead tr");
+  const tbody = $("resultTable").querySelector("tbody");
+  thead.innerHTML = headers.map(h => `<th>${h}</th>`).join("");
+  tbody.innerHTML = `<tr>${values.map((v,i) => `<td class="${i===9?'big-num':''}">${v}</td>`).join("")}</tr>`;
+
+  $("testCard").classList.add("hidden");
+  $("resultCard").classList.remove("hidden");
+  $("resultMsg").textContent = "برای ذخیره نتایج، دکمه دانلود اکسل را بزنید.";
+
+  S.headers = headers;
+  S.values = values;
+  S.recs = recs;
+}
+
+/* ---------- دانلود CSV ---------- */
+function downloadCSV(){
+  if(!S || !S.headers) return;
+
+  const BOM = "\uFEFF";
+  const SEP = ";";
+  const esc = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+
+  let csv = "";
+  csv += S.headers.map(esc).join(SEP) + "\r\n";
+  csv += S.values.map(esc).join(SEP) + "\r\n";
+
+  csv += "\r\n";
+  csv += ["شماره محرک","حرف","هدف؟","پاسخ داده؟","پاسخ","درست؟","RT (ms)"].map(esc).join(SEP) + "\r\n";
+  S.recs.forEach(r => {
+    csv += [
+      r.index, r.letter, r.isTarget ? "بله" : "خیر",
+      r.responded ? "بله" : "خیر", r.response ?? "—",
+      r.correct === null ? "—" : (r.correct ? "درست" : "نادرست"),
+      r.rt ?? ""
+    ].map(esc).join(SEP) + "\r\n";
+  });
+
+  const blob = new Blob([BOM + csv], {type:"text/csv;charset=utf-8;"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0,19).replace(/[:T]/g,"-");
+  a.href = url;
+  a.download = `nback_${S.n}back_${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  $("resultMsg").textContent = "✔ فایل دانلود شد. در Excel باز کنید (جداکننده: سمی‌کالن).";
+}
+
+/* ---------- توقف دستی ---------- */
+function stopTest(){
+  if(!S) return;
+  if(S.phase === "running") finishTest();
+}
+
+/* ---------- ریست ---------- */
+function resetAll(){
+  clearAllTimers();
+  S = makeState();
+  $("settingsCard").classList.remove("hidden");
+  $("testCard").classList.add("hidden");
+  $("resultCard").classList.add("hidden");
+  $("stimulus").textContent = "؟";
+  $("settingsMsg").textContent = "";
+  $("testMsg").textContent = "آماده باشید...";
+  $("yesBtn").disabled = true;
+  $("noBtn").disabled = true;
+  $("progressFill").style.width = "0%";
+  $("resultTable").querySelector("thead tr").innerHTML = "";
+  $("resultTable").querySelector("tbody").innerHTML = "";
+}
+
+function showSettingsMsg(msg, isErr){
+  const el = $("settingsMsg");
+  el.textContent = msg;
+  el.style.color = isErr ? "#dc2626" : "#64748b";
+}
+
+/* ---------- رویدادها ---------- */
+$("startBtn").addEventListener("click", startTest);
+$("resetBtn").addEventListener("click", resetAll);
+$("restartBtn").addEventListener("click", resetAll);
+$("downloadBtn").addEventListener("click", downloadCSV);
+$("stopBtn").addEventListener("click", stopTest);
+$("yesBtn").addEventListener("click", () => answer(true));
+$("noBtn").addEventListener("click", () => answer(false));
+
+document.addEventListener("keydown", e => {
+  if(!S || S.phase !== "running" || S.respondedThisTrial) return;
+  if(e.key === "ArrowLeft" || e.key.toLowerCase() === "y") answer(true);
+  if(e.key === "ArrowRight" || e.key.toLowerCase() === "n") answer(false);
+});
+
+resetAll();
+</script>
+</body>
+</html>

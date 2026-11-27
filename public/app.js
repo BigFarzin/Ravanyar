@@ -478,7 +478,16 @@ function navItems(role) {
     ["academy", "📚", "سامانه انتخاب رشته"],
     ["dyslexia", "🧠", "سامانه نارساخوانی"],
     ["dyscalculia", "🔢", "سامانه حساب نارسایی"],
-    ["cognitive-tasks", "🧩", "تکالیف شناختی"],
+
+    // سامانه ضد قلدری
+    ["bullying", "🛡️", "سامانه تشخیص، پایش و مداخله در قلدری"],
+
+    // تکالیف شناختی
+    ["cognitive-tasks", "🧩", "تکالیف شناختی حسابی"],
+
+    // آزمون‌های شناختی
+    ["cognitive-tests", "🧠", "آزمون‌های شناختی"],
+
     ["subscription", "💳", "اشتراک"],
   ];
 }
@@ -2824,6 +2833,8 @@ function nav(p) {
   if (p === "dyslexia") return dyslexiaPage();
   if (p === "dyscalculia") return dyscalculiaPage();
   if (p === "cognitive-tasks") return cognitiveTasksPage();
+  if (p === "bullying") return bullyingPage();
+  if (p === "cognitive-tests") return cognitiveTestsPage();
   return home();
 }
 function hasDyslexiaAccess() {
@@ -2986,6 +2997,35 @@ function hasDyscalculiaAccess() {
 
   return true;
 }
+// بررسی دسترسی اشتراک نقره‌ای و طلایی
+function hasSilverAccess() {
+  const sub = state.subscription;
+
+  if (!sub) return false;
+  if (!["silver", "gold"].includes(sub.plan_id)) return false;
+  if (sub.status !== "active") return false;
+
+  if (sub.ends_at && new Date(sub.ends_at) <= new Date()) {
+    return false;
+  }
+
+  return true;
+}
+
+// بررسی دسترسی اشتراک طلایی
+function hasGoldAccess() {
+  const sub = state.subscription;
+
+  if (!sub) return false;
+  if (sub.plan_id !== "gold") return false;
+  if (sub.status !== "active") return false;
+
+  if (sub.ends_at && new Date(sub.ends_at) <= new Date()) {
+    return false;
+  }
+
+  return true;
+}
 
 function dyscalculiaPage() {
   return dyscalculiaGuidance();
@@ -3101,7 +3141,7 @@ function dyscalculiaGuidanceVideo() {
             style="width: 100%; max-width: 100%; border-radius: 16px;"
           >
             <source
-              src="/assessments/videos/dyscalculia-tutorial.mp4"
+              src="/assessments/videos/Dyscalculia-web-compressed.mp4"
               type="video/mp4"
             />
             مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند.
@@ -3128,6 +3168,327 @@ function dyscalculiaGuidanceVideo() {
     });
 }
 // ========================================
+// سامانه تشخیص، پایش و مداخله در قلدری
+// ========================================
+
+function bullyingPage() {
+  return bullyingGuidance();
+}
+
+function bullyingGuidance() {
+  shell(
+    `
+    <section class="dashboard-section">
+
+      <div class="dashboard-section-header">
+        <div>
+          <span class="section-eyebrow">سامانه تخصصی</span>
+
+          <h2>سامانه تشخیص، پایش و مداخله در قلدری</h2>
+
+          <p>
+            برای مشاهده آموزش یا ورود به سامانه ضدقلدری، یکی از گزینه‌های زیر را انتخاب کنید.
+          </p>
+        </div>
+      </div>
+
+      <div class="career-guidance-grid">
+
+        <!-- ورود به سامانه ضدقلدری -->
+        <button
+          class="career-guidance-card"
+          id="openBullyingSystem"
+          type="button"
+        >
+          <div class="career-card-icon">🛡️</div>
+
+          <div class="career-card-content">
+            <h3>ورود به سامانه ضدقلدری</h3>
+
+            <p>
+              ورود به محیط تشخیص، پایش و مداخله در قلدری
+            </p>
+          </div>
+
+          <div class="career-card-arrow">←</div>
+        </button>
+
+        <!-- فیلم آموزشی -->
+        <button
+          class="career-guidance-card"
+          id="openBullyingVideo"
+          type="button"
+        >
+          <div class="career-card-icon">🎥</div>
+
+          <div class="career-card-content">
+            <h3>فیلم راهنمای آموزش سامانه ضدقلدری</h3>
+
+            <p>
+              مشاهده آموزش و راهنمای استفاده از سامانه
+            </p>
+          </div>
+
+          <div class="career-card-arrow">←</div>
+        </button>
+
+      </div>
+
+      <button
+        class="career-back-button"
+        data-page="home"
+        type="button"
+        style="margin-top: 24px; width: 100%;"
+      >
+        ← بازگشت به داشبورد
+      </button>
+
+    </section>
+    `,
+    "bullying",
+  );
+
+  // ورود به سامانه
+  document
+    .getElementById("openBullyingSystem")
+    ?.addEventListener("click", () => {
+      if (!hasGoldAccess()) {
+        alert("برای استفاده از سامانه ضدقلدری، اشتراک طلایی فعال تهیه کنید.");
+
+        return subscription();
+      }
+
+      window.location.href = "/assessments/bullyingv21.html";
+    });
+
+  // مشاهده فیلم آموزشی
+  document
+    .getElementById("openBullyingVideo")
+    ?.addEventListener("click", () => {
+      bullyingGuidanceVideo();
+    });
+}
+
+// ========================================
+// فیلم آموزشی سامانه ضدقلدری
+// ========================================
+
+function bullyingGuidanceVideo() {
+  shell(
+    `
+    <section class="dashboard-section">
+
+      <div class="dashboard-section-header">
+        <div>
+          <span class="section-eyebrow">راهنمای استفاده</span>
+
+          <h2>فیلم راهنمای آموزش سامانه ضدقلدری</h2>
+
+          <p>
+            در این ویدئو با نحوه استفاده از سامانه تشخیص، پایش و مداخله در قلدری آشنا می‌شوید.
+          </p>
+        </div>
+      </div>
+
+      <div class="career-video-container">
+        <div class="career-video-box">
+
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            style="width: 100%; max-width: 100%; border-radius: 16px;"
+          >
+            <source
+              src="/assessments/videos/bullying-web.mp4"
+              type="video/mp4"
+            />
+
+            مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند.
+          </video>
+
+        </div>
+      </div>
+
+      <button
+        class="career-back-button"
+        id="backToBullyingGuidance"
+        type="button"
+      >
+        ← بازگشت به سامانه ضدقلدری
+      </button>
+
+    </section>
+    `,
+    "bullying",
+  );
+
+  document
+    .getElementById("backToBullyingGuidance")
+    ?.addEventListener("click", () => {
+      bullyingGuidance();
+    });
+}
+// ========================================
+// آزمون‌های شناختی
+// دسترسی ویژه اشتراک نقره‌ای و طلایی
+// ========================================
+
+function cognitiveTestsPage() {
+  cognitiveTestsGuidance();
+}
+
+function cognitiveTestsGuidance() {
+  const tests = [
+    {
+      title: "آزمون فلانکر",
+      description: "ارزیابی توجه انتخابی و کنترل تداخل",
+      icon: "🎯",
+      file: "flanker.html",
+    },
+    {
+      title: "آزمون برو/نرو",
+      description: "بررسی کنترل بازداری و مهار پاسخ",
+      icon: "🧠",
+      file: "GoNoGo.html",
+    },
+    {
+      title: "آزمون N-Back",
+      description: "ارزیابی حافظه کاری",
+      icon: "🔢",
+      file: "n-back.html",
+    },
+    {
+      title: "آزمون استروپ",
+      description: "بررسی توجه و کنترل شناختی",
+      icon: "🎨",
+      file: "stroop.html",
+    },
+    {
+      title: "آزمون ساخت دنباله",
+      description: "بررسی توجه و انعطاف‌پذیری شناختی",
+      icon: "🔗",
+      file: "TMT.html",
+    },
+  ];
+
+  const allowed = hasSilverAccess();
+
+  shell(
+    `
+    <section class="dashboard-section">
+
+      <div class="dashboard-section-header">
+        <div>
+          <span class="section-eyebrow">مجموعه ارزیابی شناختی</span>
+
+          <h2>آزمون‌های شناختی</h2>
+
+          <p>
+            آزمون موردنظر خود را انتخاب کنید و وارد محیط اجرای آن شوید.
+          </p>
+
+          <p style="margin-top: 8px; color: var(--text-muted, #888);">
+            دسترسی به این مجموعه ویژه اشتراک نقره‌ای و طلایی است.
+          </p>
+        </div>
+      </div>
+
+      ${
+        allowed
+          ? `
+            <div class="career-guidance-grid">
+
+              ${tests
+                .map(
+                  (test, index) => `
+                    <button
+                      class="career-guidance-card"
+                      type="button"
+                      data-cognitive-test="${test.file}"
+                    >
+
+                      <div class="career-card-icon">
+                        ${test.icon}
+                      </div>
+
+                      <div class="career-card-content">
+                        <h3>${test.title}</h3>
+                        <p>${test.description}</p>
+                      </div>
+
+                      <div class="career-card-arrow">
+                        ←
+                      </div>
+
+                    </button>
+                  `,
+                )
+                .join("")}
+
+            </div>
+          `
+          : `
+            <div class="career-guidance-grid">
+
+              <div class="career-guidance-card">
+                <div class="career-card-icon">🔒</div>
+
+                <div class="career-card-content">
+                  <h3>دسترسی به آزمون‌های شناختی قفل است</h3>
+
+                  <p>
+                    برای استفاده از این مجموعه، اشتراک نقره‌ای یا طلایی تهیه کنید.
+                  </p>
+                </div>
+
+              </div>
+
+            </div>
+
+            <button
+              class="career-back-button"
+              data-page="subscription"
+              type="button"
+              style="margin-top: 20px; width: 100%;"
+            >
+              مشاهده و خرید اشتراک
+            </button>
+          `
+      }
+
+      <button
+        class="career-back-button"
+        data-page="home"
+        type="button"
+        style="margin-top: 24px; width: 100%;"
+      >
+        ← بازگشت به داشبورد
+      </button>
+
+    </section>
+    `,
+    "cognitive-tests",
+  );
+
+  // اتصال کلیک هر آزمون به فایل HTML خودش
+  document.querySelectorAll("[data-cognitive-test]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (!hasSilverAccess()) {
+        alert(
+          "برای استفاده از آزمون‌های شناختی، اشتراک نقره‌ای یا طلایی فعال لازم است.",
+        );
+
+        return subscription();
+      }
+
+      const file = button.dataset.cognitiveTest;
+
+      window.location.href = "/assessments/" + encodeURIComponent(file);
+    });
+  });
+}
+// ========================================
 // سامانه تکالیف شناختی
 // ========================================
 
@@ -3142,7 +3503,7 @@ function cognitiveTasksGuidance() {
       <div class="dashboard-section-header">
         <div>
           <span class="section-eyebrow">سامانه آموزشی</span>
-          <h2>تکالیف شناختی</h2>
+          <h2>تکالیف شناختی حسابی</h2>
           <p>
             برای ورود به سامانه یا مشاهده فیلم آموزشی، یکی از گزینه‌های زیر را انتخاب کنید.
           </p>
@@ -3159,7 +3520,7 @@ function cognitiveTasksGuidance() {
           <div class="career-card-icon">🧩</div>
 
           <div class="career-card-content">
-            <h3>ورود به سامانه تکالیف شناختی</h3>
+            <h3>ورود به سامانه تکالیف شناختی حسابی</h3>
             <p>
               ورود به محیط انجام تکالیف شناختی
             </p>
@@ -3237,7 +3598,7 @@ function cognitiveTasksGuidanceVideo() {
             style="width: 100%; max-width: 100%; border-radius: 16px;"
           >
             <source
-              src="/assessments/videos/cognitive-tasks-tutorial.mp4"
+              src="/assessments/videos/cognitive-tasks-web-compressed.mp4"
               type="video/mp4"
             />
             مرورگر شما از پخش ویدئو پشتیبانی نمی‌کند.
