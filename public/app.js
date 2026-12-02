@@ -697,6 +697,7 @@ function metric(label, value, icon = "") {
   return `<div class="metric"><span>${icon} ${label}</span><b>${value}</b></div>`;
 }
 let smartStartTimer = null;
+let newFeaturesBannerTimer = null;
 async function personalHome() {
   const d = await api("/api/dashboard");
 
@@ -773,6 +774,13 @@ async function personalHome() {
   ];
   shell(
     `
+<div class="announcement-bar">
+    <div class="announcement-track">
+        <span>✨ سامانه جدید ضدقلدری به روان‌یار اضافه شد</span>
+        <span>🧠 آزمون‌های شناختی جدید در دسترس هستند</span>
+        <span>🚀 قابلیت‌های جدید روان‌یار را تجربه کنید</span>
+    </div>
+</div>
   <!-- =========================
        DASHBOARD HERO
   ========================== -->
@@ -1135,6 +1143,46 @@ async function personalHome() {
     "home",
   );
   bind();
+
+  // Promotional banner slider
+  if (newFeaturesBannerTimer) {
+    clearInterval(newFeaturesBannerTimer);
+  }
+
+  const promoSlides = [...document.querySelectorAll("[data-promo-slide]")];
+
+  const promoDots = [...document.querySelectorAll(".promo-dot")];
+
+  const promoProgress = document.querySelector("#newFeaturesProgress");
+
+  let currentPromo = 0;
+
+  function showPromo(index) {
+    currentPromo = index % promoSlides.length;
+
+    promoSlides.forEach((slide, i) => {
+      slide.classList.toggle("is-active", i === currentPromo);
+    });
+
+    promoDots.forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === currentPromo);
+    });
+
+    if (promoProgress) {
+      promoProgress.style.animation = "none";
+      void promoProgress.offsetWidth;
+      promoProgress.style.animation = "promoProgress 5.5s linear forwards";
+    }
+  }
+
+  if (promoSlides.length) {
+    showPromo(0);
+
+    newFeaturesBannerTimer = setInterval(() => {
+      showPromo(currentPromo + 1);
+    }, 5500);
+  }
+
   // پاک کردن تایمر قبلی، برای جلوگیری از چند تایمر هم‌زمان
   if (smartStartTimer) {
     clearInterval(smartStartTimer);
@@ -3381,80 +3429,83 @@ function cognitiveTestsGuidance() {
       <div class="dashboard-section-header">
         <div>
           <span class="section-eyebrow">مجموعه ارزیابی شناختی</span>
-
           <h2>آزمون‌های شناختی</h2>
-
           <p>
             آزمون موردنظر خود را انتخاب کنید و وارد محیط اجرای آن شوید.
           </p>
-
           <p style="margin-top: 8px; color: var(--text-muted, #888);">
-            دسترسی به این مجموعه ویژه اشتراک نقره‌ای و طلایی است.
+            ${
+              allowed
+                ? "اشتراک شما امکان استفاده از تمام آزمون‌های شناختی را فراهم می‌کند."
+                : "برای استفاده از آزمون‌ها، اشتراک نقره‌ای یا طلایی تهیه کنید."
+            }
           </p>
         </div>
       </div>
 
-      ${
-        allowed
-          ? `
-            <div class="career-guidance-grid">
+      <div class="career-guidance-grid">
 
-              ${tests
-                .map(
-                  (test, index) => `
-                    <button
-                      class="career-guidance-card"
-                      type="button"
-                      data-cognitive-test="${test.file}"
-                    >
+        ${tests
+          .map(
+            (test) => `
+              <button
+                class="career-guidance-card ${allowed ? "" : "cognitive-test-locked"}"
+                type="button"
+                data-cognitive-test="${test.file}"
+                data-locked="${!allowed}"
+                style="position: relative;"
+              >
 
-                      <div class="career-card-icon">
-                        ${test.icon}
-                      </div>
-
-                      <div class="career-card-content">
-                        <h3>${test.title}</h3>
-                        <p>${test.description}</p>
-                      </div>
-
-                      <div class="career-card-arrow">
-                        ←
-                      </div>
-
-                    </button>
-                  `,
-                )
-                .join("")}
-
-            </div>
-          `
-          : `
-            <div class="career-guidance-grid">
-
-              <div class="career-guidance-card">
-                <div class="career-card-icon">🔒</div>
-
-                <div class="career-card-content">
-                  <h3>دسترسی به آزمون‌های شناختی قفل است</h3>
-
-                  <p>
-                    برای استفاده از این مجموعه، اشتراک نقره‌ای یا طلایی تهیه کنید.
-                  </p>
+                <div class="career-card-icon">
+                  ${test.icon}
                 </div>
 
-              </div>
+                <div class="career-card-content">
+                  <h3>${test.title}</h3>
+                  <p>${test.description}</p>
+                </div>
 
+                <div class="career-card-arrow">
+                  ${allowed ? "←" : "🔒"}
+                </div>
+
+              </button>
+            `,
+          )
+          .join("")}
+
+      </div>
+
+      ${
+        !allowed
+          ? `
+            <div style="
+              margin-top: 24px;
+              padding: 20px;
+              border-radius: 16px;
+              background: var(--surface, #f5f5f5);
+              border: 1px solid var(--border, #ddd);
+              text-align: center;
+            ">
+              <div style="font-size: 28px; margin-bottom: 10px;">🔐</div>
+              <h3 style="margin-bottom: 8px;">
+                دسترسی ویژه آزمون‌های شناختی
+              </h3>
+              <p style="color: var(--text-muted, #888); margin-bottom: 16px;">
+                برای باز کردن قفل آزمون‌ها و استفاده از آن‌ها،
+                اشتراک نقره‌ای یا طلایی روان‌یار را خریداری کنید.
+              </p>
+              <button
+                class="career-back-button"
+                id="buyCognitiveSubscription"
+                type="button"
+                style="width: 100%;"
+              >
+                مشاهده و خرید اشتراک
+              </button>
             </div>
-
-            <button
-              class="career-back-button"
-              data-page="subscription"
-              type="button"
-              style="margin-top: 20px; width: 100%;"
-            >
-              مشاهده و خرید اشتراک
-            </button>
           `
+          : ""
       }
 
       <button
@@ -3471,15 +3522,16 @@ function cognitiveTestsGuidance() {
     "cognitive-tests",
   );
 
-  // اتصال کلیک هر آزمون به فایل HTML خودش
+  // کلیک روی آزمون‌ها
   document.querySelectorAll("[data-cognitive-test]").forEach((button) => {
     button.addEventListener("click", () => {
       if (!hasSilverAccess()) {
         alert(
-          "برای استفاده از آزمون‌های شناختی، اشتراک نقره‌ای یا طلایی فعال لازم است.",
+          "این آزمون قفل است.\nبرای استفاده از آزمون‌های شناختی باید اشتراک نقره‌ای یا طلایی تهیه کنید.",
         );
 
-        return subscription();
+        subscription();
+        return;
       }
 
       const file = button.dataset.cognitiveTest;
@@ -3487,7 +3539,15 @@ function cognitiveTestsGuidance() {
       window.location.href = "/assessments/" + encodeURIComponent(file);
     });
   });
+
+  // دکمه خرید اشتراک
+  document
+    .getElementById("buyCognitiveSubscription")
+    ?.addEventListener("click", () => {
+      subscription();
+    });
 }
+
 // ========================================
 // سامانه تکالیف شناختی
 // ========================================

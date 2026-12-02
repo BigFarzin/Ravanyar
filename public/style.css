@@ -7765,3 +7765,53 @@ button.career-back-button[data-page="home"]:hover {
     ),
     linear-gradient(135deg, #f0ecff 0%, #ffffff 35%, #e7e0ff 68%, #f7f4ff 100%) !important;
 }
+.announcement-bar {
+  width: 100%;
+  height: 42px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  position: relative;
+  direction: ltr;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  background: linear-gradient(90deg, #5142bd, #7565e8);
+  box-shadow: 0 4px 14px rgba(91, 75, 219, 0.13);
+}
+
+.announcement-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  white-space: nowrap;
+  animation: announcementMove 24s linear infinite;
+}
+
+.announcement-track span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 55px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  direction: rtl;
+}
+
+@keyframes announcementMove {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.announcement-bar:hover .announcement-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .announcement-track {
+    animation: none;
+  }
+}
